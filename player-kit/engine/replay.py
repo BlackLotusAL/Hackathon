@@ -10,8 +10,8 @@ from . import VERSION
 from .game import Game
 from .maps import GameMap, validate as validate_map
 from .protocol import board_status, dumps, grid_rows, json_object
-from .rules import (PARAMS, REQUEST_STATES, RULESET, STARTUP_STATES, TIME_LIMIT_STATES,
-                    apply_startup, apply_turn, valid_command)
+from .rules import (PARAMS, REQUEST_STATES, RULESET, RULESETS, STARTUP_STATES, TIME_LIMIT_STATES,
+                    apply_startup, apply_turn, stage_params, valid_command)
 
 
 def game_result(game):
@@ -45,14 +45,16 @@ class Recorder:
         self.data = {
             'version': VERSION,
             'map': game.map.to_payload(),
-            'stage': game.map.stage,
+            'stage': game.stage,
             'players': list(players),
-            'params': dict(PARAMS),
+            'params': stage_params(game.stage),
             'init': initial,
             'frames': [],
             'observations': [],
             'result': None,
         }
+        if game.core_seed is not None:
+            self.data['core_seed'] = game.core_seed
 
     def record(self, commands, events, ms=None):
         game = self.game
@@ -246,17 +248,18 @@ def _replay_game(replay, board):
     if version != VERSION:
         raise VerificationError(f'回放版本不受支持（{version!r}）')
     recorded_map = replay.get('map')
-    if replay.get('stage') != RULESET or not isinstance(recorded_map, dict) or 'boost_zones' not in recorded_map:
+    stage = replay.get('stage')
+    if stage not in RULESETS or not isinstance(recorded_map, dict) or 'boost_zones' not in recorded_map:
         raise VerificationError('回放须使用当前赛题规则')
     if board is None:
         board = GameMap.from_payload(recorded_map)
-        if recorded_map.get('stage') != RULESET or validate_map(board):
+        if recorded_map.get('stage', RULESET) not in RULESETS or validate_map(board):
             raise VerificationError('回放地图无效')
     else:
         if not isinstance(board, GameMap):
             board = GameMap.from_payload(board)
         check_fields(recorded_map, board.to_payload(), '回放地图')
-    return Game(board)
+    return Game(board, stage=stage, core_seed=replay.get('core_seed'))
 
 
 def verify_replay(replay, *, board=None, log=None):
@@ -327,7 +330,7 @@ def write_replay_index(directory):
                 continue
             board = replay.get('map')
             params = replay.get('params')
-            if (replay.get('version') == VERSION and replay.get('stage') == RULESET
+            if (replay.get('version') == VERSION and replay.get('stage') in RULESETS
                     and isinstance(params, dict) and params.get('max_turns') == PARAMS['max_turns']
                     and isinstance(board, dict) and isinstance(board.get('boost_zones'), list)):
                 encoded = b64encode(compress(raw, mtime=0)).decode('ascii')

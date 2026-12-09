@@ -21,7 +21,7 @@ from .maps import generate
 from .protocol import (MAX_RESPONSE_BYTES, dumps, end_message, init_message,
                        json_object, parse_reply, turn_message)
 from .replay import Recorder, _write_text, public_observation, write_replay_index
-from .rules import PARAMS, TIME_LIMIT_STATES, apply_startup, apply_turn
+from .rules import FINALS_RULESET, PARAMS, RULESET, RULESETS, TIME_LIMIT_STATES, apply_startup, apply_turn
 
 
 class HttpBot:
@@ -243,10 +243,12 @@ class ProcessBot(HttpBot):
 class Match:
     """Run a timed match with the supplied Bot clients."""
 
-    def __init__(self, board, bots, *, names, run_id, out_dir=None):
+    def __init__(self, board, bots, *, names, run_id, out_dir=None, stage=None, core_seed=None):
         self.board, self.bots, self.names = board, bots, names
         self.out_dir = None if out_dir is None else Path(out_dir)
         self.run_id = run_id
+        self.stage = stage
+        self.core_seed = core_seed
 
     @staticmethod
     def _observe(log, recorder, entry):
@@ -262,12 +264,12 @@ class Match:
         with (self.out_dir / 'log.jsonl').open('w', encoding='utf-8') as log:
             game, errors, replay = self.play(log=log)
         (self.out_dir / 'replay.json').write_text(dumps(replay), encoding='utf-8')
-        return dict(replay['result'], map=game.map.id, stage=game.map.stage, players=self.names,
+        return dict(replay['result'], map=game.map.id, stage=game.stage, players=self.names,
                     errors=errors, run_id=self.run_id)
 
     def play(self, *, log=None):
         """Run the shared match loop and return the final state, errors, and replay."""
-        game = Game(self.board)
+        game = Game(self.board, stage=self.stage, core_seed=self.core_seed)
         recorder = Recorder(game, self.names)
         errors = [0, 0]
 
@@ -306,6 +308,7 @@ class Match:
         return game, errors, recorder.finish()
 
     def _turn(self, game, recorder, pool, log, errors):
+        game.prepare_turn()
         message = turn_message(game)
         limit = PARAMS['turn_ms'] / 1000.0
         futures = [pool.submit(bot.turn, self.run_id, message, limit) for bot in self.bots]
@@ -329,7 +332,7 @@ class Match:
         self._observe(log, recorder, entry)
 
 
-def play_match(board, submission, opponent, *, replay_path=None):
+def play_match(board, submission, opponent, *, replay_path=None, stage=None, core_seed=None):
     directories = (submission, opponent)
     names = [Path(directory).name for directory in directories]
     run_id = f'run-{secrets.randbits(64)}.1'
@@ -339,7 +342,8 @@ def play_match(board, submission, opponent, *, replay_path=None):
             bot = ProcessBot(directory)
             resources.callback(bot.close)
             bots.append(bot)
-        game, errors, replay = Match(board, bots, names=names, run_id=run_id).play()
+        game, errors, replay = Match(board, bots, names=names, run_id=run_id, stage=stage,
+                                     core_seed=core_seed).play()
 
     if replay_path is not None:
         replay['result']['errors'] = list(errors)
@@ -375,17 +379,18 @@ def main(argv=None):
     parser.add_argument('p1', metavar='P1', help=f'第一个 Bot，{bot_directory}')
     parser.add_argument('p2', metavar='P2', help=f'第二个 Bot，{bot_directory}')
     parser.add_argument('--seed', type=int, help='整数地图种子。省略时随机选取')
+    parser.add_argument('--stage', default=FINALS_RULESET, choices=RULESETS, help='赛段规则（prelim 或 finals，默认 finals）')
     args = parser.parse_args(argv)
 
     try:
         p1 = resolve_bot(args.p1)
         p2 = resolve_bot(args.p2)
         players = [p1.name, p2.name]
-        board = generate(args.seed)
-        print(f'地图 {board["id"]} · {players[0]} 对 {players[1]}', flush=True)
+        board = generate(args.seed, args.stage)
+        print(f'地图 {board["id"]}（{args.stage}） · {players[0]} 对 {players[1]}', flush=True)
         name = f'{datetime.now():%Y%m%d-%H%M%S}-{board["id"]}-{secrets.token_hex(4)}.json'
         replay_path = Path('replays') / name
-        game, errors = play_match(board, p1, p2, replay_path=replay_path)
+        game, errors = play_match(board, p1, p2, replay_path=replay_path, stage=args.stage)
     except (OSError, ValueError) as error:
         parser.exit(1, f'{error}\n')
     except KeyboardInterrupt:

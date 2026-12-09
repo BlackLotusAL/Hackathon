@@ -2,7 +2,7 @@
   "db": "../var/contest.sqlite",
   "archive_root": "/var/hackathon/archives",
   "maps": "maps.json",
-  "phase": "prelim-ladder",
+  "phase": "finals-ladder",
   "host": "0.0.0.0",
   "port": 8082,
   "ip_whitelist": null,

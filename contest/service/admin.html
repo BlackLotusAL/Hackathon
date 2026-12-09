@@ -483,7 +483,7 @@
   const teamId = /^team[0-9]{3}$/;
   const prelimEnabled = document.body.dataset.phase === 'prelim';
   const tabs = Array.from(document.querySelectorAll('.tabs a'));
-  const rules = 'prelim';
+  const rules = (document.body.dataset.phase || '').startsWith('finals') ? 'finals' : 'prelim';
   const stateLabel = {
     empty: '待配置', roster_imported: '待编排', running: '执行中',
     awaiting_confirmation: '等待确认赛果', confirmed: '赛果已确认', finished: '已完成', stopped: '已结束'

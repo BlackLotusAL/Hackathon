@@ -2,7 +2,7 @@
 import json
 import re
 
-from .rules import valid_command
+from .rules import FINALS_RULESET, RULESET, valid_command
 
 MAX_REQUEST_BYTES = 65536
 MAX_RESPONSE_BYTES = 16384
@@ -20,9 +20,14 @@ def json_object(body):
 
 
 def init_message(game, seat):
-    return {
-        'type': 'init', 'seat': seat, 'max_turns': game.max_turns, 'map': game.map.to_payload(),
+    wire_stage = RULESET if game.stage == FINALS_RULESET else None
+    msg = {
+        'type': 'init', 'seat': seat, 'max_turns': game.max_turns,
+        'map': game.map.to_payload(wire_stage=wire_stage),
     }
+    if game.stage == FINALS_RULESET:
+        msg['finals'] = game.finals_init()
+    return msg
 
 
 def grid_rows(game):
@@ -41,21 +46,28 @@ def grid_rows(game):
     return own, con
 
 
-def board_status(game):
-    return {
+def board_status(game, *, for_turn_message=False):
+    status = {
         'beams': [b.to_dict(s) for s, b in enumerate(game.beams)],
         **game.metrics(),
     }
+    if game.stage == FINALS_RULESET:
+        status['finals'] = game.finals_state(for_turn_message=for_turn_message)
+    return status
 
 
 def turn_message(game):
     own, con = grid_rows(game)
-    return {'type': 'turn', 'turn': game.turn + 1, 'owner': own, 'contour': con, **board_status(game)}
+    return {'type': 'turn', 'turn': game.turn + 1, 'owner': own, 'contour': con,
+            **board_status(game, for_turn_message=True)}
 
 
 def end_message(game):
-    return {'type': 'end', 'turn': game.turn, 'winner': game.winner, 'reason': game.reason,
-            **game.metrics()}
+    msg = {'type': 'end', 'turn': game.turn, 'winner': game.winner, 'reason': game.reason,
+           **game.metrics()}
+    if game.stage == FINALS_RULESET:
+        msg['finals'] = game.finals_end()
+    return msg
 
 
 def dumps(msg):

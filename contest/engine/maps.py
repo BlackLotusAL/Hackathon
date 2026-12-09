@@ -7,7 +7,7 @@ from functools import cached_property
 from typing import NamedTuple, Optional
 
 from .protocol import dumps, json_object
-from .rules import PARAMS, RULESET
+from .rules import FINALS_RULESET, PARAMS, RULESET, RULESETS
 
 __all__ = [
     'BOOST_SHAPES', 'C', 'N', 'STYLES', 'BoostZone', 'GameMap', 'Point',
@@ -63,7 +63,7 @@ class GameMap:
         if not isinstance(payload, dict):
             raise ValueError('地图须为 JSON 对象')
         stage = payload.get('stage', RULESET)
-        if stage != RULESET:
+        if stage not in RULESETS:
             raise ValueError('地图须使用当前赛题规则')
         map_id = payload.get('id')
         if not isinstance(map_id, str) or not map_id:
@@ -100,10 +100,10 @@ class GameMap:
 
         return cls(map_id, stage, size, tuple(terrain), calib, tuple(zones), payload.get('name'), payload.get('en'))
 
-    def to_payload(self):
+    def to_payload(self, *, wire_stage=None):
         """Serialize the same map for Bot initialization and replay."""
         payload = {
-            'id': self.id, 'stage': self.stage, 'size': self.size,
+            'id': self.id, 'stage': self.stage if wire_stage is None else wire_stage, 'size': self.size,
             'terrain': list(self.terrain), 'calib': [list(point) for point in self.calib],
             'boost_zones': [
                 {'marker': list(zone.marker), 'cells': [list(cell) for cell in zone.cells]}
@@ -205,6 +205,10 @@ def validate(m):
             err.append(f'{label}的标记点到双方出生点的路程不等或不可达')
         elif distance > nearest + 2:
             err.append(f'{label}的标记点距最近等距格的路程超过 2 步')
+    if board.stage == FINALS_RULESET:
+        boost_union = {cell for zone in board.boost_zones for cell in zone.cells}
+        if any(rot(*cell) not in boost_union for cell in boost_union):
+            err.append('3 个加速区覆盖格的并集不关于基板中心旋转 180° 对称')
     return err
 
 
@@ -309,15 +313,21 @@ def _try(rng, stage):
     rng.shuffle(pairs_ok)
     pairs_ok.sort(key=lambda k: -min(12, abs(2 * k[0] - C) + abs(2 * k[1] - C)))
     pts = []
-    if pairs_ok:
+    if stage == FINALS_RULESET:
+        if not pairs_ok or (20, 20) not in band:
+            return None
         a = pairs_ok[rng.randrange(min(4, len(pairs_ok)))]
-        pts = [a, rot(*a)]
-    rest = [k for k in band if k not in pts]
-    if (20, 20) in rest and rng.random() < 0.8:
-        pts.append((20, 20))
-    rest = [k for k in rest if k not in pts]
-    rest.sort(key=lambda k: -min([abs(k[0] - p[0]) + abs(k[1] - p[1]) for p in pts] or [0]))
-    pts += rest[:3 - len(pts)]
+        pts = [a, rot(*a), (20, 20)]
+    else:
+        if pairs_ok:
+            a = pairs_ok[rng.randrange(min(4, len(pairs_ok)))]
+            pts = [a, rot(*a)]
+        rest = [k for k in band if k not in pts]
+        if (20, 20) in rest and rng.random() < 0.8:
+            pts.append((20, 20))
+        rest = [k for k in rest if k not in pts]
+        rest.sort(key=lambda k: -min([abs(k[0] - p[0]) + abs(k[1] - p[1]) for p in pts] or [0]))
+        pts += rest[:3 - len(pts)]
     if len(pts) < 3:
         return None
     shape = rng.choice(BOOST_SHAPES)
@@ -332,8 +342,8 @@ def _try(rng, stage):
 
 def generate(seed=None, stage=RULESET):
     """生成符合《赛题规则》地图约束的地图。相同 seed 生成相同地图，省略 seed 时随机选取。"""
-    if stage != RULESET:
-        raise ValueError('此材料包适用初赛地图')
+    if stage not in RULESETS:
+        raise ValueError('裁判只接受当前赛题规则')
     if seed is None:
         seed = random.randrange(1, 10 ** 6)
     seed = int(seed)
@@ -349,7 +359,7 @@ def generate(seed=None, stage=RULESET):
 
 def load_map(spec, stage=RULESET):
     """Load a game map and hash the original bytes used by the judge."""
-    if stage != RULESET:
+    if stage not in RULESETS:
         raise ValueError('裁判只接受当前赛题规则')
     if 'seed' in spec and 'file' not in spec and type(spec['seed']) is int:
         payload = generate(spec['seed'], stage)

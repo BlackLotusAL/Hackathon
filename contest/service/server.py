@@ -16,12 +16,12 @@ from engine.game import Game
 from engine.maps import generate
 from engine.match import HttpBot
 from engine.protocol import RUN_ID, dumps, end_message, init_message, json_object, turn_message
-from engine.rules import PARAMS, TIME_LIMIT_STATES
+from engine.rules import PARAMS, RULESETS, TIME_LIMIT_STATES
 
 from .arena import ArenaClient, ContestWorker, ExecutionService
 from .config import IPWhitelist
 from .database import Database
-from .domain import OFFICIAL_BATCH, PHASES, RULESET, ContestError
+from .domain import OFFICIAL_BATCH, PHASES, ContestError, phase_rules
 from .duels import DuelService, Rulings, load_pools
 from .preliminary import Preliminary
 from .workbook import MAX_UPLOAD, MIME
@@ -42,7 +42,7 @@ class Contest:
             raise ValueError('配置 phase 须为 ' + '、'.join(PHASES))
         self.database = Database(path, shutdown=shutdown)
         self.maps = pools or {}
-        self.duels = DuelService(self.database, phase)
+        self.duels = DuelService(self.database, phase, self.maps)
         self.runs = ExecutionService(self.database)
         self.preliminary = Preliminary(self.database, self.maps, phase)
         self.rulings = Rulings(self.database)
@@ -68,6 +68,7 @@ def _http_detail(status, code):
 def _check_bot_turns(bot, run_id, game, record):
     errors = 0
     for turn in range(BOT_CHECK_TURNS):
+        game.prepare_turn()
         command, status, _, elapsed_us = bot.turn(run_id, turn_message(game), PARAMS['turn_ms'] / 1000)
         errors += status != 'ok'
         if status in TIME_LIMIT_STATES:
@@ -88,8 +89,8 @@ def _check_bot_turns(bot, run_id, game, record):
 def check_bot(body):
     """Exercise the current Bot HTTP protocol with an isolated practice session."""
     rules, target = body.get('rules'), body.get('target')
-    if body.keys() != {'rules', 'target'} or rules != RULESET:
-        raise ContestError(400, 'INVALID_RULES', '请使用当前赛题规则（prelim）并填写 Bot 地址')
+    if body.keys() != {'rules', 'target'} or rules not in RULESETS:
+        raise ContestError(400, 'INVALID_RULES', '请使用当前赛题规则（prelim 或 finals）并填写 Bot 地址')
     if not isinstance(target, str) or not target.strip():
         raise ContestError(400, 'INVALID_CHECK_TARGET', '请填写 Bot 服务地址')
     target = target.strip()
@@ -108,11 +109,12 @@ def check_bot(body):
     record('启动就绪', 'ok', f'{monotonic() - started:.2f} 秒就绪')
 
     run_id = f'run-{uuid4().int}.1'
-    game = Game(generate(42))
+    game = Game(generate(42, rules), stage=rules)
     try:
         status, code, _, _ = bot.post(run_id, 'init', init_message(game, 0), PARAMS['init_ms'] / 1000)
         record('开局请求', 'ok' if status == 'ok' else 'fail', _http_detail(status, code))
         if status == 'ok':
+            game.prepare_turn()
             status, code, _, _ = bot.request(
                 'POST', f'/v1/matches/run-{uuid4().int}.1/turns/1', turn_message(game), 1,
             )
@@ -251,8 +253,8 @@ class Admin:
                 data = http.read_json('INVALID_TEAM_SELECTION', '请配置压测队伍')
                 if 'rules' in data:
                     rules = data.pop('rules')
-                    if rules != RULESET:
-                        raise ContestError(400, 'INVALID_RULES', '批量对战须使用当前赛题规则（prelim）')
+                    if rules not in RULESETS:
+                        raise ContestError(400, 'INVALID_RULES', '批量对战须使用当前赛题规则（prelim 或 finals）')
             else:
                 data = http.read_body(MAX_UPLOAD, 'INVALID_ROSTER', '请选择 XLSX 压测名单')
             return http.reply(200, self.preliminary.start_load_test(batch_id, data, rules=rules))
@@ -351,7 +353,7 @@ class IPv6HTTPServer(ThreadingHTTPServer):
 def serve(settings):
     settings = settings.for_server()
     arena = ArenaClient(settings.arena_url)
-    pools = load_pools(settings.maps)
+    pools = load_pools(settings.maps, active_stage=phase_rules(settings.phase))
     settings.db.parent.mkdir(parents=True, exist_ok=True)
     stop = Event()
     contest = Contest(settings.db, pools, phase=settings.phase, shutdown=stop)

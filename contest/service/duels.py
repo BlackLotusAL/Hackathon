@@ -7,12 +7,13 @@ from uuid import uuid4
 
 from engine.maps import load_map
 from engine.protocol import RUN_ID, json_object
-from engine.rules import PARAMS, RULESET, TIEBREAK_METRICS, compare_metrics
+from engine.rules import FINALS_RULESET, PARAMS, RULESET, RULESETS, TIEBREAK_METRICS, compare_metrics
 
 from .domain import (
     ACTIVE_DUELS, BASELINES, DUEL_ID, DUEL_KINDS, DUEL_RULING_LABEL, DUEL_TIE_ISSUE,
-    LADDER_PHASE, LOAD_TEST_ID, MANUAL_KIND, OFFICIAL_BATCH, TEAM_ID, ZONE, ContestError, encode,
-    require_phase, require_phase_available,
+    FINALS_LADDER_PHASE, FORMAL_PHASES, LADDER_PHASE, LADDER_PHASES, LOAD_TEST_ID,
+    MANUAL_KIND, MANUAL_KINDS, OFFICIAL_BATCH, TEAM_ID, ZONE, ContestError, encode,
+    is_manual_kind, manual_kind_for, phase_rules, require_phase, require_phase_available,
 )
 from .workbook import fits_text_cell
 
@@ -24,15 +25,18 @@ REPLAY_REVIEWS = ('effective', 'awaiting_ruling')
 BATCH_REPLAY_PAGE_SIZE = 25
 
 
-def load_pools(path):
+def load_pools(path, *, active_stage=None):
     """Load sealed map pools and verify their published hashes."""
     pools = json_object(path.read_bytes()) if path else {}
     result = {}
     for stage, entries in pools.items():
-        if stage != RULESET:
+        if stage not in RULESETS:
             raise ValueError('地图池配置包含未知赛段')
         if not isinstance(entries, list) or len(entries) != FORMAL_MAPS:
             raise ValueError('每个正式地图池必须包含三张地图')
+        if active_stage is not None and stage != active_stage:
+            if any(not (path.parent / entry['file']).is_file() for entry in entries):
+                continue
         specs, ids = [], set()
         for entry in entries:
             raw = (path.parent / entry['file']).read_bytes().decode('utf-8')
@@ -46,8 +50,8 @@ def load_pools(path):
     return result
 
 
-def formal_maps(pools):
-    maps = pools.get(RULESET)
+def formal_maps(pools, stage=RULESET):
+    maps = pools.get(stage)
     if not maps:
         raise ContestError(503, 'MAP_POOL_UNAVAILABLE', '尚未配置该赛段的正式地图池')
     return maps
@@ -106,7 +110,7 @@ def require_duel(connection, duel_id, *, public=False, manual=False):
     if duel is not None and duel['kind'] not in DUEL_KINDS:
         duel = None
     if duel is not None:
-        is_manual = duel['kind'] == MANUAL_KIND
+        is_manual = is_manual_kind(duel['kind'])
         if public and (is_manual or duel['batch_id'] not in (None, OFFICIAL_BATCH)):
             duel = None
         elif manual and not is_manual:
@@ -186,26 +190,37 @@ def _manual_summary(row):
 
 
 class DuelService:
-    def __init__(self, database, phase):
+    def __init__(self, database, phase, pools=None):
         self.database, self.phase = database, phase
+        self.pools = pools or {}
 
     def accept(self, body):
-        sides = _sides(body)
+        allow_baseline = self.phase in LADDER_PHASES
+        sides = _sides(body, allow_baseline=allow_baseline)
         with self.database.transaction() as connection:
-            require_phase(connection, self.phase, LADDER_PHASE)
-            return self._schedule_ladder(connection, LADDER_PHASE, sides, 'duel')
+            require_phase(connection, self.phase, LADDER_PHASE, FINALS_LADDER_PHASE, FINALS_RULESET)
+            if self.phase == FINALS_RULESET:
+                maps = formal_maps(self.pools, FINALS_RULESET)
+                duel_id = f'duel-{uuid4().hex}'
+                plan = {'duel_id': duel_id, 'rules': FINALS_RULESET, 'sides': sides}
+                first_bots = sides[::-1] if secrets.randbelow(2) else sides
+                insert_plan(connection, FINALS_RULESET, plan, maps, first_bots=first_bots)
+                return {'duel_id': duel_id}
+            return self._schedule_ladder(connection, self.phase, sides, 'duel', rules=phase_rules(self.phase))
 
     def accept_manual(self, body):
-        if not isinstance(body, dict) or body.keys() != {'sides', 'rules'} or body['rules'] != RULESET:
-            raise ContestError(400, 'INVALID_DUEL', '请填写双方编号及当前规则（prelim）')
+        if not isinstance(body, dict) or body.keys() != {'sides', 'rules'} or body['rules'] not in RULESETS:
+            raise ContestError(400, 'INVALID_DUEL', '请填写双方编号及当前规则（prelim 或 finals）')
+        rules = body['rules']
         sides = _sides({'sides': body['sides']}, allow_same=True, first_baseline=True)
+        kind = manual_kind_for(rules)
         with self.database.transaction() as connection:
-            require_phase_available(connection, MANUAL_KIND)
-            return self._schedule_ladder(connection, MANUAL_KIND, sides, 'duel-manual')
+            require_phase_available(connection, kind)
+            return self._schedule_ladder(connection, kind, sides, 'duel-manual', rules=rules)
 
-    def _schedule_ladder(self, connection, kind, sides, prefix):
+    def _schedule_ladder(self, connection, kind, sides, prefix, *, rules=RULESET):
         duel_id = f'{prefix}-{uuid4().hex}'
-        plan = {'duel_id': duel_id, 'rules': RULESET, 'sides': sides}
+        plan = {'duel_id': duel_id, 'rules': rules, 'sides': sides}
         maps = [{'seed': secrets.randbelow(999999) + 1}]
         first_bots = sides[::-1] if secrets.randbelow(2) else sides
         insert_plan(connection, kind, plan, maps, first_bots=first_bots)
@@ -215,12 +230,13 @@ class DuelService:
         with self.database.transaction(write=False) as connection:
             rows = connection.execute('''
                 SELECT duel_id, submission, accepted_at FROM duels
-                WHERE kind = ? ORDER BY id DESC
-            ''', (MANUAL_KIND,))
+                WHERE kind IN (?, ?) ORDER BY id DESC
+            ''', MANUAL_KINDS)
             return {'duels': [_manual_summary(row) for row in rows]}
 
-    def ladder_submissions(self, sides, since):
+    def ladder_submissions(self, sides, since, *, phase=None):
         sides = _sides({'sides': sides})
+        target = phase or (self.phase if self.phase in LADDER_PHASES else LADDER_PHASE)
         try:
             when = datetime.fromisoformat(since)
             if when.utcoffset() is None:
@@ -233,7 +249,7 @@ class DuelService:
                 SELECT duel_id, submission, accepted_at FROM duels
                 WHERE kind = ? AND batch_id IS NULL AND accepted_at >= ?
                 ORDER BY accepted_at, id
-            """, (LADDER_PHASE, cutoff))
+            """, (target, cutoff))
             return {'duels': [
                 {'duel_id': row['duel_id'], 'accepted_at': row['accepted_at'], 'sides': sides}
                 for row in rows if json.loads(row['submission'])['sides'] == sides
@@ -301,9 +317,9 @@ class DuelService:
             records = connection.execute('''
                 SELECT d.duel_id, g.ordinal, g.bots, r.run_id, r.review
                 FROM duels d JOIN games g ON g.duel = d.id JOIN current_runs r ON r.game = g.id
-                WHERE d.batch_id = ? AND d.kind = ? AND r.review IN (?, ?)
+                WHERE d.batch_id = ? AND d.kind IN (?, ?) AND r.review IN (?, ?)
                 ORDER BY d.id DESC, g.ordinal LIMIT ? OFFSET ?
-            ''', (batch_id, RULESET, *REPLAY_REVIEWS, size + 1, page * size)).fetchall()
+            ''', (batch_id, *FORMAL_PHASES, *REPLAY_REVIEWS, size + 1, page * size)).fetchall()
         return {'runs': [dict(dict(row), bots=json.loads(row['bots'])) for row in records[:size]],
                 'has_next': len(records) > size}
 
@@ -314,8 +330,11 @@ class DuelService:
             attempt = connection.execute('''
                 SELECT r.review FROM current_runs r JOIN games g ON g.id = r.game
                 JOIN duels d ON d.id = g.duel
-                WHERE r.run_id = ? AND ((d.batch_id IS NOT NULL AND d.kind = ?) OR d.kind = ?)
-            ''', (run_id, RULESET, MANUAL_KIND)).fetchone()
+                WHERE r.run_id = ? AND (
+                    (d.batch_id IS NOT NULL AND d.kind IN (?, ?))
+                    OR d.kind IN (?, ?, ?)
+                )
+            ''', (run_id, *FORMAL_PHASES, FINALS_RULESET, *MANUAL_KINDS)).fetchone()
         if attempt is None or attempt['review'] not in REPLAY_REVIEWS:
             raise ContestError(404, 'REPLAY_NOT_FOUND', '该局暂无可播放的回放')
 

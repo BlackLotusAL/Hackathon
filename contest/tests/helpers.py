@@ -189,8 +189,8 @@ def http_bots(run_id):
                 return self.reply(400)
             if kind == 'init':
                 fields = {'type', 'seat', 'map', 'max_turns'}
-                if (message.keys() != fields or message['seat'] != seat
-                        or self.server.stage is not None):
+                if (not fields <= message.keys() or not message.keys() <= (fields | {'finals'})
+                        or message['seat'] != seat or self.server.stage is not None):
                     return self.reply(400)
                 try:
                     board = GameMap.from_payload(message['map'])
@@ -204,7 +204,7 @@ def http_bots(run_id):
                 self.server.stage = None
                 return self.reply(204)
             fields = {'type', 'turn', 'owner', 'contour', 'beams', 'score', 'lead_turns', 'time_us'}
-            if message.keys() != fields:
+            if not fields <= message.keys() or not message.keys() <= (fields | {'finals'}):
                 return self.reply(400)
             command = ('R', 'U', 'L', 'D')[((message['turn'] - 1) // 4) % 4] if seat == 0 else 'D'
             self.reply(200, {'turn': message['turn'], 'cmd': command})

@@ -7,7 +7,7 @@ import random
 from .maps import draw, generate, load_map
 from .protocol import dumps, json_object
 from .replay import game_result, read_referee_log, verify_replay
-from .rules import RULESET
+from .rules import RULESET, RULESETS
 
 
 def generate_maps(args):
@@ -53,7 +53,7 @@ def main(argv=None):
     maps = commands.add_parser('mapgen', help='生成天梯或测试用随机地图')
     maps.add_argument('--seed', type=int, default=None, help='起始种子；不填则随机')
     maps.add_argument('--count', type=int, default=1)
-    maps.add_argument('--stage', default=RULESET, choices=(RULESET,))
+    maps.add_argument('--stage', default=RULESET, choices=RULESETS)
     maps.add_argument('--out', type=Path, help='保存为 JSON 数组。不填则在终端绘制')
     maps.set_defaults(handler=generate_maps)
     replay = commands.add_parser('verify-replay', help='独立复核对局回放')

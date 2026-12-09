@@ -2,6 +2,10 @@ package bot;
 
 import bot.sdk.BoardTypes.Beam;
 import bot.sdk.BoardTypes.BoostZone;
+import bot.sdk.BoardTypes.CoreState;
+import bot.sdk.BoardTypes.FinalsInit;
+import bot.sdk.BoardTypes.FinalsParams;
+import bot.sdk.BoardTypes.FinalsTurn;
 import bot.sdk.BoardTypes.Point;
 import bot.sdk.GameMap;
 import bot.sdk.InitState;
@@ -23,7 +27,7 @@ final class StateDecoder {
         if (seat < 0 || seat > 1 || maxTurns < 1) {
             throw new InvalidState();
         }
-        return new InitState(seat, maxTurns, map(msg.path("map")));
+        return new InitState(seat, maxTurns, map(msg.path("map")), finalsInit(msg.path("finals")));
     }
 
     private static GameMap map(JsonNode value) {
@@ -42,7 +46,50 @@ final class StateDecoder {
         return new TurnState(integer(msg.path("turn")),
                 list(msg.path("owner"), StateDecoder::text), list(msg.path("contour"), StateDecoder::text),
                 pair(msg.path("beams"), StateDecoder::beam), pair(msg.path("score"), StateDecoder::integer),
-                pair(msg.path("lead_turns"), StateDecoder::integer), pair(msg.path("time_us"), StateDecoder::integer));
+                pair(msg.path("lead_turns"), StateDecoder::integer), pair(msg.path("time_us"), StateDecoder::integer),
+                finalsTurn(msg.path("finals")));
+    }
+
+    private static FinalsInit finalsInit(JsonNode value) {
+        if (value.isMissingNode() || value.isNull()) {
+            return null;
+        }
+        JsonNode params = value.path("params");
+        if (!params.isObject()) {
+            throw new InvalidState();
+        }
+        JsonNode rate = params.path("core_closure_bonus_rate");
+        if (!rate.isNumber()) {
+            throw new InvalidState();
+        }
+        return new FinalsInit(new FinalsParams(
+                integer(params.path("restart_turns")),
+                integer(params.path("core_first_spawn")),
+                integer(params.path("core_hold_turns")),
+                integer(params.path("core_cooldown")),
+                integer(params.path("core_forecast")),
+                rate.asDouble(),
+                integer(params.path("bounty_per_cell")),
+                integer(params.path("bounty_base_cap")),
+                integer(params.path("bounty_comeback_mult"))));
+    }
+
+    private static FinalsTurn finalsTurn(JsonNode value) {
+        if (value.isMissingNode() || value.isNull()) {
+            return null;
+        }
+        JsonNode core = value.path("core");
+        if (!core.isObject()) {
+            throw new InvalidState();
+        }
+        JsonNode posNode = core.path("pos");
+        Point pos = (posNode.isMissingNode() || posNode.isNull()) ? null : coordinates(posNode);
+        return new FinalsTurn(
+                pair(value.path("bonus_score"), StateDecoder::integer),
+                new CoreState(text(core.path("state")), integer(core.path("zone_idx")), pos,
+                        integer(core.path("holder")), integer(core.path("hold_left")),
+                        integer(core.path("respawn_in"))),
+                list(value.path("events"), JsonNode::toString));
     }
 
     static int integer(JsonNode value) {

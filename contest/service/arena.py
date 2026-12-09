@@ -13,7 +13,7 @@ from engine import VERSION
 from engine.maps import load_map
 from engine.protocol import RUN_ID, dumps, json_object
 from engine.replay import VerificationError, check_fields, game_result, read_referee_log, verify_replay
-from engine.rules import RULESET
+from engine.rules import RULESET, RULESETS
 
 from .database import DatabaseStopping
 from .domain import ACTIVE_DUELS, DUEL_PHASE, GAME_TIE_ISSUE, ZONE, ContestError, encode
@@ -387,7 +387,8 @@ def review_archive(root, request, state, *, ladder):
         raise VerificationError('执行编号无效')
     path = root / 'runs' / run_id
     try:
-        if request['rules'] != RULESET:
+        rules = request['rules']
+        if rules not in RULESETS:
             raise VerificationError('对局须使用当前赛题规则')
         manifest = json_object((path / 'match.json').read_bytes())
         encode(manifest)  # Reject non-finite values before recording the evidence.
@@ -421,9 +422,11 @@ def review_archive(root, request, state, *, ladder):
         version = result.get('version')
         if version != VERSION:
             raise VerificationError(f'单局清单的版本不受支持（{version!r}）')
-        board, digest = load_map(request['config']['map'])
+        board, digest = load_map(request['config']['map'], rules)
         check_fields(result, {'map': board.id, 'map_sha256': digest}, 'match.json')
         replay = json_object((path / 'replay.json').read_bytes())
+        if replay.get('stage') != rules:
+            raise VerificationError('回放赛段与执行规则不符')
         log = read_referee_log(path / 'log.jsonl')
         game = verify_replay(replay, board=board, log=log)
         # If Arena omits the settled round count, use the verified replay.

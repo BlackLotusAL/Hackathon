@@ -1,6 +1,8 @@
 """Game parameters, tiebreakers, and technical forfeits."""
 
 RULESET = 'prelim'
+FINALS_RULESET = 'finals'
+RULESETS = (RULESET, FINALS_RULESET)
 
 DX = {'U': 0, 'D': 0, 'L': -1, 'R': 1}
 DY = {'U': -1, 'D': 1, 'L': 0, 'R': 0}
@@ -20,6 +22,28 @@ PARAMS = {
     'end_ms': 1000,           # 结束请求时限
     'max_errors': 10,         # 累计错误达到此数判负
 }
+
+# 与《决赛赛题规则》各节的参数一致
+FINALS_PARAMS = {
+    'restart_turns': 3,           # 报废停机回合数
+    'core_first_spawn': 120,      # 晶核首刷回合
+    'core_hold_turns': 50,        # 晶核单轮持续回合
+    'core_cooldown': 40,          # 晶核消散后冷却回合
+    'core_forecast': 20,          # 晶核刷新提前预告回合
+    'core_closure_bonus_rate': 0.3,  # 持晶核闭合奖励比例
+    'bounty_per_cell': 2,         # 普通截断每格赏金
+    'bounty_base_cap': 40,        # 普通截断赏金上限
+    'bounty_comeback_mult': 2,    # 逆风截断赏金倍率
+}
+
+
+def stage_params(stage=RULESET):
+    """Return the parameter snapshot recorded in replays for the given stage."""
+    if stage == FINALS_RULESET:
+        return dict(PARAMS, restart=FINALS_PARAMS['restart_turns'], finals=dict(FINALS_PARAMS))
+    if stage == RULESET:
+        return dict(PARAMS)
+    raise ValueError('不支持的赛题规则')
 
 REQUEST_STATES = ('ok', 'timeout', 'connection', 'invalid', 'crash')
 STARTUP_STATES = ('ready', 'startup', 'crash')

@@ -12,6 +12,7 @@ window.ContestReplay = (() => {
   const offsets = {U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0]};
   const reasons = {time: '耗时决胜', lead_turns: '领先回合数决胜',
     crash: '程序退出', errors: '累计错误', startup: '未就绪'};
+  const stageLabels = {prelim: '初赛', finals: '决赛'};
   const eventText = {
     close: event => '闭合轮廓，新领地面值 ' + event.gain,
     cut: () => '切断对手轮廓',
@@ -20,6 +21,13 @@ window.ContestReplay = (() => {
     collide: () => '束斑相撞',
     down: () => '停机校准',
     respawn: () => '在校准区重启',
+    bounty: event => (event.comeback ? '逆风截断赏金 +' : '截断赏金 +') + event.total + '（轮廓 ' + event.trail + ' 格）',
+    core_spawn: event => '超频晶核在加速区 ' + (event.zone_idx + 1) + ' 标记点刷新',
+    core_pickup: () => '拾取超频晶核',
+    core_steal: () => '截断夺取超频晶核',
+    core_overload: () => '超频晶核到期过载消散',
+    core_dissipate: () => '超频晶核消散进入冷却',
+    core_bonus: event => '晶核闭合加成 +' + event.bonus,
     end: () => '对局结束'
   };
   let replay, owner, contour, terrain, boostCells, colors;
@@ -29,7 +37,7 @@ window.ContestReplay = (() => {
   let last = 0;
 
   function validate(data) {
-    if (data?.version !== 'v1' || data.stage !== 'prelim') {
+    if (data?.version !== 'v1' || !Object.hasOwn(stageLabels, data.stage)) {
       throw new Error('回放须使用当前赛题规则');
     }
     const {map, init, frames, players, result} = data;
@@ -103,7 +111,7 @@ window.ContestReplay = (() => {
     const sides = [read('blue'), read('red')];
     return {surface, sides, exposed: sides.map(color => blend(color, surface, .72)),
       cell: read('replay-cell'), defect: read('replay-defect'), key: read('replay-key'),
-      boost: read('replay-boost')};
+      boost: read('replay-boost'), core: read('replay-core') || '#00b894'};
   }
 
   function drawBoard(state) {
@@ -144,6 +152,32 @@ window.ContestReplay = (() => {
       context.strokeStyle = colors.sides[seat];
       context.strokeRect((x - 1) * cell + 1, (y - 1) * cell + 1, 3 * cell - 2, 3 * cell - 2);
     });
+    const core = state.finals?.core;
+    if (core && Array.isArray(core.pos) && (core.state === 'forecast' || core.state === 'on_ground')) {
+      const cx = (core.pos[0] + .5) * cell;
+      const cy = (core.pos[1] + .5) * cell;
+      const r = cell * (core.state === 'on_ground' ? .46 : .52);
+      context.save();
+      context.beginPath();
+      context.moveTo(cx, cy - r);
+      context.lineTo(cx + r, cy);
+      context.lineTo(cx, cy + r);
+      context.lineTo(cx - r, cy);
+      context.closePath();
+      if (core.state === 'on_ground') {
+        context.fillStyle = colors.core;
+        context.fill();
+        context.strokeStyle = colors.surface;
+        context.lineWidth = Math.max(1.5, cell * .12);
+        context.stroke();
+      } else {
+        context.setLineDash([Math.max(2, cell * .18), Math.max(2, cell * .14)]);
+        context.strokeStyle = colors.core;
+        context.lineWidth = Math.max(1.5, cell * .14);
+        context.stroke();
+      }
+      context.restore();
+    }
     const [blue, red] = state.beams;
     const sharedCell = blue.alive && red.alive && blue.x === red.x && blue.y === red.y;
     state.beams.forEach((beam, seat) => {
@@ -154,6 +188,13 @@ window.ContestReplay = (() => {
       const x = beam.x * cell + inset + (sharedCell ? seat * width : 0);
       const y = beam.y * cell + inset;
       const [dx, dy] = offsets[beam.dir];
+      if (core?.state === 'held' && core.holder === seat) {
+        context.save();
+        context.strokeStyle = colors.core;
+        context.lineWidth = Math.max(2, cell * .18);
+        context.strokeRect(beam.x * cell - cell * .08, beam.y * cell - cell * .08, cell * 1.16, cell * 1.16);
+        context.restore();
+      }
       context.fillStyle = colors.sides[seat];
       context.fillRect(x, y, width, height);
       context.strokeStyle = colors.surface;
@@ -169,6 +210,7 @@ window.ContestReplay = (() => {
   function renderLegend() {
     const items = [['蓝方图形区', colors.exposed[0]], ['红方图形区', colors.exposed[1]],
       ['基板缺陷', colors.defect], ['关键图形区', colors.key], ['加速区', colors.boost]];
+    if (replay?.stage === 'finals') items.push(['超频晶核', colors.core]);
     field('legend').replaceChildren(...items.map(([label, color]) => {
       const marker = document.createElement('i');
       marker.style.backgroundColor = color;
@@ -188,7 +230,7 @@ window.ContestReplay = (() => {
         const row = document.createElement('li');
         const number = document.createElement('code');
         number.textContent = '#' + frame;
-        const side = event.t === 'end' ? '' : sideNames[event.s];
+        const side = Object.hasOwn(event, 's') && event.t !== 'end' ? sideNames[event.s] : '';
         row.append(number, (side ? side + ' ' : '') + eventText[event.t](event));
         rows.push(row);
       }
@@ -211,18 +253,38 @@ window.ContestReplay = (() => {
     slider.value = turn;
   }
 
+  function coreSummary(state) {
+    const core = state.finals?.core;
+    if (!core) return '';
+    if (core.state === 'held') {
+      return ' · ' + sideNames[core.holder] + '持有超频晶核（剩 ' + core.hold_left + ' 回合）';
+    }
+    if (core.state === 'on_ground') {
+      return ' · 超频晶核待拾取：加速区 ' + (core.zone_idx + 1) + '（' + core.pos[0] + ', ' + core.pos[1] + '）';
+    }
+    if (core.state === 'forecast') {
+      return ' · 超频晶核预告：加速区 ' + (core.zone_idx + 1) + '（' + core.pos[0] + ', ' + core.pos[1] + '），' + core.respawn_in + ' 回合后刷新';
+    }
+    return ' · 超频晶核冷却中（' + core.respawn_in + ' 回合后刷新）';
+  }
+
   function render() {
     const state = replay.frames[turn - 1] ?? replay.init;
     drawBoard(state);
+    const core = state.finals?.core;
+    const bonus = state.finals?.bonus_score;
     sideCards.forEach((card, seat) => {
       const beam = state.beams[seat];
       const status = beam.alive ? '（' + beam.x + ', ' + beam.y + '）向' + direction[beam.dir] :
         '停机校准 · ' + beam.restart_in + ' 回合';
       card.querySelector('[data-score]').textContent = state.score[seat];
       const totals = turn === replay.frames.length ? replay.result : state;
-      const details = ' · 领先 ' + totals.lead_turns[seat] + ' 回合 · 累计 ' + totals.time_us[seat] + ' 微秒';
+      const bonusPart = Array.isArray(bonus) ? ' · 奖励分 +' + bonus[seat] : '';
+      const corePart = core?.state === 'held' && core.holder === seat ? ' · 持晶核(' + core.hold_left + ')' : '';
+      const details = bonusPart + corePart + ' · 领先 ' + totals.lead_turns[seat] + ' 回合 · 累计 ' + totals.time_us[seat] + ' 微秒';
       card.querySelector('[data-state]').textContent = status + details;
     });
+    field('boost').textContent = '加速区整局可用 · 共 ' + boostCells.size + ' 格' + coreSummary(state);
     field('turn').textContent = '第 ' + turn + ' / ' + replay.frames.length + ' 回合';
     const {winner, reason} = replay.result;
     const result = winner !== null ? sideNames[winner] + '获胜' : reason === 'double_loss' ? '双方判负' : '待裁定';
@@ -284,7 +346,7 @@ window.ContestReplay = (() => {
       boostCells = cells;
       field('boost').textContent = '加速区整局可用 · 共 ' + cells.size + ' 格';
       resetGrid();
-      field('match').textContent = label + ' · ' + replay.map.id + ' · ' + '初赛';
+      field('match').textContent = label + ' · ' + replay.map.id + ' · ' + (stageLabels[replay.stage] || replay.stage);
       sideCards.forEach((card, seat) => { card.querySelector('[data-team]').textContent = replay.players[seat]; });
       slider.max = replay.frames.length;
       view.hidden = false;

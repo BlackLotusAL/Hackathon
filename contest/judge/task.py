@@ -4,7 +4,7 @@ import time
 from engine.maps import load_map
 from engine.match import HttpBot
 from engine.protocol import RUN_ID, json_object
-from engine.rules import RULESET
+from engine.rules import RULESET, RULESETS
 
 from . import run_match
 
@@ -44,9 +44,10 @@ def run_task(task_path, output, stage=None):
     run_id = task['run_id']
     if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
         raise ValueError('run_id 必须是形如 run-7001.2 的完整执行编号')
-    if (stage is not None and stage != RULESET) or task.get('rules', RULESET) != RULESET:
-        raise ValueError('裁判只接受当前赛题规则（prelim）')
-    board, digest = load_map(task['config']['map'])
+    task_rules = task.get('rules', RULESET)
+    if task_rules not in RULESETS or (stage is not None and (stage not in RULESETS or stage != task_rules)):
+        raise ValueError('裁判只接受当前赛题规则（prelim / finals）')
+    board, digest = load_map(task['config']['map'], task_rules)
     specs = task['bots']
     if not isinstance(specs, list) or len(specs) != 2:
         raise ValueError('bots 必须按座位顺序提供两项')
@@ -61,4 +62,5 @@ def run_task(task_path, output, stage=None):
             raise ValueError('Bot 名称须为字符串')
         names.append(name)
         bots.append(ContainerBot(url, task_path.parent / 'exits' / f'p{seat}.json'))
-    return run_match(board, bots, names=names, run_id=run_id, map_sha256=digest, output=output)
+    return run_match(board, bots, names=names, run_id=run_id, map_sha256=digest, output=output,
+                     stage=task_rules, core_seed=task['config'].get('core_seed'))

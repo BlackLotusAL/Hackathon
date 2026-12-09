@@ -3,7 +3,7 @@ from datetime import timedelta, timezone
 import json
 import re
 
-from engine.rules import RULESET
+from engine.rules import FINALS_RULESET, RULESET, RULESETS
 
 
 DUEL_ID = re.compile(r'duel-[A-Za-z0-9_-]+')
@@ -17,14 +17,31 @@ DUEL_TIE_ISSUE = '整场无可比较的单局或累计指标全同，待主办�
 DUEL_RULING_LABEL = '人工裁定（{}）'
 
 LADDER_PHASE = 'prelim-ladder'
+FINALS_LADDER_PHASE = 'finals-ladder'
+LADDER_PHASES = (LADDER_PHASE, FINALS_LADDER_PHASE)
+FORMAL_PHASES = (RULESET, FINALS_RULESET)
 MANUAL_KIND = 'manual-prelim-ladder'
-PHASES = (LADDER_PHASE, RULESET)
-DUEL_KINDS = (*PHASES, MANUAL_KIND)
+FINALS_MANUAL_KIND = 'manual-finals-ladder'
+MANUAL_KINDS = (MANUAL_KIND, FINALS_MANUAL_KIND)
+PHASES = (LADDER_PHASE, RULESET, FINALS_LADDER_PHASE, FINALS_RULESET)
+DUEL_KINDS = (*PHASES, *MANUAL_KINDS)
 ACTIVE_DUELS = f"d.kind IN ({', '.join(repr(kind) for kind in DUEL_KINDS)})"
 _LOAD_TEST_PREFIX = 'load-test-'
 DUEL_PHASE = f"""CASE
     WHEN d.batch_id IS NOT NULL AND d.batch_id != '{OFFICIAL_BATCH}' THEN '{_LOAD_TEST_PREFIX}' || d.kind
     ELSE d.kind END"""
+
+
+def phase_rules(phase):
+    return FINALS_RULESET if phase in (FINALS_LADDER_PHASE, FINALS_RULESET) else RULESET
+
+
+def manual_kind_for(rules):
+    return FINALS_MANUAL_KIND if rules == FINALS_RULESET else MANUAL_KIND
+
+
+def is_manual_kind(kind):
+    return kind in MANUAL_KINDS
 
 
 class ContestError(ValueError):
@@ -55,7 +72,7 @@ def require_phase_available(connection, kind, *, load_test=False):
         phase = previous['phase']
         if phase.startswith(_LOAD_TEST_PREFIX):
             label = '批量对战'
-        elif phase == MANUAL_KIND:
+        elif is_manual_kind(phase):
             label = '单场模拟'
         else:
             label = f'赛程 {phase}'

@@ -12,5 +12,19 @@
       "file": "../maps/prelim/P03.json",
       "sha256": "4132722f9ab619b16866e73fe7248c930f85a0334be567513b114674a7a76481"
     }
+  ],
+  "finals": [
+    {
+      "file": "../maps/finals/F01.json",
+      "sha256": "31033704eb3cec77415fdddf6b3b44ba4d41d23b52c9ad76b72cec265c91c421"
+    },
+    {
+      "file": "../maps/finals/F02.json",
+      "sha256": "396f686060abf253e81a17f8041bdb3f6ea38d50d3846205a16af7ccfbfd0f8e"
+    },
+    {
+      "file": "../maps/finals/F03.json",
+      "sha256": "e2ee1799bf4a75009d262eddb06f43f16500faf8cfc722e8d9d58efd8a0c0c30"
+    }
   ]
 }

@@ -6,6 +6,8 @@ import subprocess
 import sys
 from threading import Event, Thread
 
+from engine.protocol import dumps
+
 from ..python import InitState, TurnState
 from ..python.http import run
 
@@ -45,11 +47,50 @@ def beam(value):
             + numbers(value.speed, int(value.alive), value.restart_in))
 
 
+def finals_init_payload(finals):
+    if finals is None:
+        return numbers(0)
+    params = finals.get('params') or {}
+    rate_milli = int(round(float(params.get('core_closure_bonus_rate', 0.3)) * 1000))
+    return numbers(
+        1,
+        int(params.get('restart_turns', 3)),
+        int(params.get('core_first_spawn', 120)),
+        int(params.get('core_hold_turns', 50)),
+        int(params.get('core_cooldown', 40)),
+        int(params.get('core_forecast', 20)),
+        rate_milli,
+        int(params.get('bounty_per_cell', 2)),
+        int(params.get('bounty_base_cap', 40)),
+        int(params.get('bounty_comeback_mult', 2)),
+    )
+
+
+def finals_turn_payload(finals):
+    if finals is None:
+        return numbers(0)
+    bonus = finals.get('bonus_score') or [0, 0]
+    core = finals.get('core') or {}
+    pos = core.get('pos')
+    pos_chunk = numbers(1, int(pos[0]), int(pos[1])) if isinstance(pos, (list, tuple)) and len(pos) == 2 else numbers(0)
+    events = [dumps(ev) for ev in (finals.get('events') or ())]
+    return b''.join((
+        numbers(1),
+        numbers(int(bonus[0]), int(bonus[1])),
+        text(str(core.get('state', 'cooldown'))),
+        numbers(int(core.get('zone_idx', -1))),
+        pos_chunk,
+        numbers(int(core.get('holder', -1)), int(core.get('hold_left', 0)), int(core.get('respawn_in', 0))),
+        sequence(events, text),
+    ))
+
+
 def init_payload(state):
     board = state.map
     return b''.join((
         b'I\n', numbers(state.seat, state.max_turns), numbers(board.size), text(board.stage), text(board.id),
         sequence(board.terrain, text), pair(board.calib, point), sequence(board.boost_zones, boost_zone),
+        finals_init_payload(state.finals),
     ))
 
 
@@ -59,6 +100,7 @@ def turn_payload(state):
         sequence(state.owner, text), sequence(state.contour, text),
         pair(state.beams, beam), pair(state.score, numbers),
         pair(state.lead_turns, numbers), pair(state.time_us, numbers),
+        finals_turn_payload(state.finals),
     ))
 
 

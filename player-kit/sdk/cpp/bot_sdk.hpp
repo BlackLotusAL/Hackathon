@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdlib>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -65,10 +66,42 @@ private:
     std::vector<bool> boost_cells_;
 };
 
+struct FinalsParams {
+    int restart_turns = 3;
+    int core_first_spawn = 120;
+    int core_hold_turns = 50;
+    int core_cooldown = 40;
+    int core_forecast = 20;
+    double core_closure_bonus_rate = 0.3;
+    int bounty_per_cell = 2;
+    int bounty_base_cap = 40;
+    int bounty_comeback_mult = 2;
+};
+
+struct FinalsInit {
+    FinalsParams params;
+};
+
+struct CoreState {
+    std::string state;
+    int zone_idx = -1;
+    std::optional<Point> pos;
+    int holder = -1;
+    int hold_left = 0;
+    int respawn_in = 0;
+};
+
+struct FinalsTurn {
+    std::array<int, 2> bonus_score{};
+    CoreState core;
+    std::vector<std::string> events_json;
+};
+
 struct InitState {
     int seat;
     int max_turns;
     GameMap map;
+    std::optional<FinalsInit> finals{};
 };
 
 struct Beam {
@@ -89,6 +122,7 @@ struct TurnState {
     std::array<int, 2> score;
     std::array<int, 2> lead_turns{};
     std::array<int, 2> time_us{};
+    std::optional<FinalsTurn> finals{};
 };
 
 }  // namespace bot_sdk
