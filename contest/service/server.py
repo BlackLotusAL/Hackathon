@@ -160,7 +160,7 @@ class Admin:
         if method == 'GET':
             self.get(http, path, query)
         else:
-            self.post(http, path)
+            self.post(http, path, query)
 
     def get(self, http, path, query):
         if path in ('/admin', '/admin/prelim', '/admin/prelim/'):
@@ -214,7 +214,7 @@ class Admin:
             raise ContestError(404, 'REPLAY_NOT_FOUND', '该局暂无可播放的回放') from error
         return http.respond(200, data, 'application/json; charset=utf-8')
 
-    def post(self, http, path):
+    def post(self, http, path, query=''):
         if path == '/admin/prelim/plan':
             selection = None
             if http.headers.get('Content-Length', '0') != '0':
@@ -248,16 +248,18 @@ class Admin:
                 return self.retry(http, load_test_id=batch_id)
             if load_test[2] == 'stop':
                 return http.reply(200, self.preliminary.stop_load_test(batch_id))
-            rules = None
+            rules, mode = None, parse_qs(query).get('mode', [None])[0]
             if http.headers.get_content_type() == 'application/json':
                 data = http.read_json('INVALID_TEAM_SELECTION', '请配置压测队伍')
                 if 'rules' in data:
                     rules = data.pop('rules')
                     if rules not in RULESETS:
                         raise ContestError(400, 'INVALID_RULES', '批量对战须使用当前赛题规则（prelim 或 finals）')
+                if 'mode' in data:
+                    mode = data.pop('mode')
             else:
                 data = http.read_body(MAX_UPLOAD, 'INVALID_ROSTER', '请选择 XLSX 压测名单')
-            return http.reply(200, self.preliminary.start_load_test(batch_id, data, rules=rules))
+            return http.reply(200, self.preliminary.start_load_test(batch_id, data, rules=rules, mode=mode))
         raise ContestError(404, 'NOT_FOUND', '接口不存在')
 
     def retry(self, http, *, load_test_id=None):

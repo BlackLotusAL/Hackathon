@@ -173,26 +173,32 @@ def _request(row):
 def _submission_candidates(connection, limit):
     active = connection.execute(f'''
         SELECT {DUEL_PHASE} AS phase {_OPEN_RUNS}
+        AND NOT (d.batch_id IS NOT NULL AND d.batch_id LIKE 'finals-%')
         AND r.submission IN ('sending', 'accepted', 'unconfirmed', 'resend') AND r.review IS NULL
         ORDER BY d.id LIMIT 1
     ''').fetchone()
     if active is None:
         active = connection.execute(f'''
             SELECT {DUEL_PHASE} AS phase FROM duels d
-            WHERE d.closed_at IS NULL AND {ACTIVE_DUELS} ORDER BY d.id LIMIT 1
+            WHERE d.closed_at IS NULL AND {ACTIVE_DUELS}
+              AND NOT (d.batch_id IS NOT NULL AND d.batch_id LIKE 'finals-%')
+            ORDER BY d.id LIMIT 1
         ''').fetchone()
     if active is None:
-        return []
+        phase_filter, params = "(d.batch_id IS NOT NULL AND d.batch_id LIKE 'finals-%')", (limit,)
+    else:
+        phase_filter = f"(({DUEL_PHASE}) = ? OR (d.batch_id IS NOT NULL AND d.batch_id LIKE 'finals-%'))"
+        params = (active['phase'], limit)
     return connection.execute(f'''
         SELECT r.run_id, d.submission AS duel_submission, g.bots, g.map {_OPEN_RUNS}
         AND r.submission IN ('pending', 'resend') AND r.arena_result IS NULL AND r.review IS NULL
-        AND ({DUEL_PHASE}) = ?
+        AND {phase_filter}
         AND NOT EXISTS (
             SELECT 1 FROM games earlier JOIN current_runs previous ON previous.game = earlier.id
             WHERE earlier.duel = d.id AND earlier.ordinal < g.ordinal AND previous.review = 'build_failed'
         )
         ORDER BY g.ordinal, d.id LIMIT ?
-    ''', (active['phase'], limit)).fetchall()
+    ''', params).fetchall()
 
 
 def _open_attempt(connection, run_id):

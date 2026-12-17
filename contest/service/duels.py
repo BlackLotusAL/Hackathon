@@ -11,8 +11,8 @@ from engine.rules import FINALS_RULESET, PARAMS, RULESET, RULESETS, TIEBREAK_MET
 
 from .domain import (
     ACTIVE_DUELS, BASELINES, DUEL_ID, DUEL_KINDS, DUEL_RULING_LABEL, DUEL_TIE_ISSUE,
-    FINALS_LADDER_PHASE, FORMAL_PHASES, LADDER_PHASE, LADDER_PHASES, LOAD_TEST_ID,
-    MANUAL_KIND, MANUAL_KINDS, OFFICIAL_BATCH, TEAM_ID, ZONE, ContestError, encode,
+    FINALS_BATCH_ID, FINALS_LADDER_PHASE, FORMAL_PHASES, LADDER_PHASE, LADDER_PHASES,
+    LOAD_TEST_ID, MANUAL_KIND, MANUAL_KINDS, OFFICIAL_BATCH, TEAM_ID, ZONE, ContestError, encode,
     is_manual_kind, manual_kind_for, phase_rules, require_phase, require_phase_available,
 )
 from .workbook import fits_text_cell
@@ -310,7 +310,8 @@ class DuelService:
             return result
 
     def batch_replays(self, batch_id, page):
-        if batch_id != OFFICIAL_BATCH and not LOAD_TEST_ID.fullmatch(batch_id):
+        if (batch_id != OFFICIAL_BATCH and not LOAD_TEST_ID.fullmatch(batch_id)
+                and not FINALS_BATCH_ID.fullmatch(batch_id)):
             raise ContestError(400, 'INVALID_LOAD_TEST', '批次编号无效')
         size = BATCH_REPLAY_PAGE_SIZE
         with self.database.transaction(write=False) as connection:
@@ -432,6 +433,9 @@ def settle_duel(connection, duel_id, *, ruling=None):
             ended = max(ended, latest + timedelta(microseconds=1))
         result.update(started_at=duel['started_at'], ended_at=ended.isoformat(timespec='microseconds'))
     save_result(connection, duel_id, result, ruling=ruling)
+    if duel['batch_id'] is not None:
+        from .preliminary import advance_finals_batch
+        advance_finals_batch(connection, duel['batch_id'])
 
 
 def _require_run(connection, run_id):

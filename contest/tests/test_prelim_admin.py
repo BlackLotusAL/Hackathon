@@ -8,6 +8,7 @@ from .helpers import (ArenaStub, Bot, HttpClient, MatchFixture, admin_headers, a
 from service.arena import ArenaClient
 from service.domain import ContestError
 from service.server import Admin, Contest, ContestWorker
+from service.workbook import RANK_HEADERS, write_workbook
 
 
 ROSTER = (('team002', '曝光'), ('team001', '微光'), ('team003', '领地 & 开发'))
@@ -475,3 +476,152 @@ class PrelimAdminTests(PrelimFixture):
         self.assertEqual({team['team_id'] for team in data['teams'] if team['withdrawn']}, {'team001', 'team002'})
         self.assertEqual(self.contest.duels.show(first['duel_id'])['result'], before)
         self.assertIsNone(self.contest.duels.show(active['duel_id'])['result'])
+
+    def _settle_finals_by_seed(self, request, *, double_loss=False):
+        sides = request['bots']
+        loser = max(sides)
+        output = self.root / 'runs' / request['run_id']
+        bots = [dict(bot, state='failed' if (double_loss or bot['team_id'] == loser) else 'succeeded')
+                for bot in self.metadata(request)]
+        arena_archive(output, bots, state='build_failed')
+        self.poll_result(request['run_id'], 'build_failed')
+        self.assertTrue(self.worker.review_next())
+
+    @case('L0-070', '批量对战决赛模式自动推进 34 场对决至 1–16 名完赛并输出全景对阵图与回放')
+    def test_finals_batch_mode_runs_34_matches_and_builds_bracket(self):
+        teams16 = [f'team{i:03d}' for i in range(1, 17)]
+        self.maps['finals'] = sealed_maps('finals')
+        self.open_phase('finals-ladder')
+
+        status, html = self.manager.request('prelim')
+        self.assertEqual(status, 200)
+        self.assertIn(b'id="batch-finals"', html)
+        self.assertIn(b'id="finals-bracket-section"', html)
+        self.assertNotIn(b'href="#finals"', html)
+
+        path = 'load-tests/finals-auto-1'
+        created = self.manager.json(path, {'teams': teams16, 'rules': 'finals', 'mode': 'finals'}, method='POST')
+        self.assertEqual((created['mode'], created['state'], created['rules']), ('finals', 'running', 'finals'))
+        self.assertEqual((created['duels']['total'], created['duels']['settled']), (34, 0))
+        self.assertEqual((created['games']['total'], created['games']['expected_total']), (24 * 6, 34 * 6))
+        self.assertEqual([t['team_id'] for t in created['bracket']['groups']['A']['standings']],
+                         ['team001', 'team008', 'team009', 'team016'])
+        self.assertEqual([t['team_id'] for t in created['bracket']['groups']['D']['standings']],
+                         ['team004', 'team005', 'team012', 'team013'])
+
+        first_duel_id = created['bracket']['matches']['GA_R1_1']['duel_id']
+        first_replay = None
+        settled_duels = set()
+        while self.worker.submit_next():
+            req = self.arena.submitted[-1]
+            self.assertEqual(req['rules'], 'finals')
+            duel_id = req['duel_id']
+            if duel_id == first_duel_id:
+                winner = min(req['bots'])
+                bots = [Bot(cmd, exit_after_reply=team != winner) for cmd, team in zip(('U', 'D'), req['bots'])]
+                _, _, replay = self.judge_archive(req, bots)
+                self.poll_result(req['run_id'], 'finished')
+                self.assertTrue(self.worker.review_next())
+                if first_replay is None:
+                    first_replay = (req['run_id'], replay)
+                    mid = self.manager.json(path)
+                    self.assertEqual(mid['bracket']['matches']['GA_R1_1']['games_done'], 1)
+            elif duel_id not in settled_duels:
+                self._settle_finals_by_seed(req)
+                settled_duels.add(duel_id)
+
+        done = self.manager.json(path)
+        self.assertEqual(done['state'], 'finished')
+        self.assertEqual((done['duels']['total'], done['duels']['settled']), (34, 34))
+        self.assertEqual(len(settled_duels) + 1, 34)
+        br = done['bracket']
+        self.assertEqual(br['current_stage'], '全部完赛')
+        self.assertEqual((br['matches']['F6']['winner'], br['matches']['F6']['loser']), ('team001', 'team002'))
+        self.assertEqual((br['matches']['F5']['winner'], br['matches']['F5']['loser']), ('team003', 'team004'))
+        self.assertEqual([r['team_id'] for r in br['rankings'][:4]], ['team001', 'team002', 'team003', 'team004'])
+        self.assertCountEqual([r['team_id'] for r in br['rankings'][4:6]], ['team005', 'team007'])
+        self.assertCountEqual([r['team_id'] for r in br['rankings'][6:8]], ['team006', 'team008'])
+        self.assertEqual(self.manager.json('load-tests')['batches'][0]['mode'], 'finals')
+
+        run_id, expected_replay = first_replay
+        self.assertEqual(self.manager.json(f'runs/{run_id}/replay'), expected_replay)
+        self.assertTrue(any(r['run_id'] == run_id for r in self.manager.json('replays?batch=finals-auto-1')['runs']))
+
+    @case('L0-071', '决赛批次支持排名表 XLSX 导入、名单校验与 finals 阶段限制')
+    def test_finals_batch_xlsx_import_and_phase_checks(self):
+        teams16 = [f'team{i:03d}' for i in range(1, 17)]
+        self.maps['finals'] = sealed_maps('finals')
+        self.open_phase('prelim')
+        self.assertEqual(
+            self.manager.json('load-tests/finals-denied', {'teams': teams16, 'rules': 'finals', 'mode': 'finals'},
+                              method='POST', status=409)['code'], 'PHASE_INACTIVE',
+        )
+        self.open_phase('finals')
+        self.assertEqual(
+            self.manager.json('load-tests/finals-short', {'teams': teams16[:15], 'rules': 'finals', 'mode': 'finals'},
+                              method='POST', status=400)['code'], 'INVALID_TEAM_SELECTION',
+        )
+        ranking_rows = [(rank, f'team{rank:03d}', 100 - rank, rank) for rank in range(1, 19)]
+        ranking_book = write_workbook((('排名', RANK_HEADERS, ranking_rows[::-1], len(ranking_rows)),))
+        created = self.manager.json('load-tests/finals-xlsx?mode=finals', ranking_book, method='POST')
+        self.assertEqual(created['mode'], 'finals')
+        self.assertEqual([t['team_id'] for t in created['teams']], teams16)
+        self.assertEqual(created['duels']['total'], 34)
+
+    @case('L0-072', '决赛批次与天梯对决互不互斥，支持重跑、双败轮空推进与终止')
+    def test_finals_batch_coexistence_retry_bye_and_stop(self):
+        teams16 = [f'team{i:03d}' for i in range(1, 17)]
+        self.maps['finals'] = sealed_maps('finals')
+        self.open_phase('finals-ladder')
+
+        ladder_before = self.client.json('/contest/v1/duels', {'sides': ['team001', 'team002']},
+                                         method='POST', status=202)['duel_id']
+        path = 'load-tests/finals-coexist'
+        created = self.manager.json(path, {'teams': teams16, 'rules': 'finals', 'mode': 'finals'}, method='POST')
+        self.assertEqual(created['state'], 'running')
+        ladder_after = self.client.json('/contest/v1/duels', {'sides': ['team003', 'team004']},
+                                        method='POST', status=202)['duel_id']
+
+        claimed_duels = []
+        first_finals_req = None
+        for _ in range(30):
+            if not self.worker.submit_next():
+                break
+            req = self.arena.submitted[-1]
+            claimed_duels.append(req['duel_id'])
+            if first_finals_req is None and req['duel_id'].startswith('duel-finals-'):
+                first_finals_req = req
+        self.assertIn(ladder_before, claimed_duels)
+        self.assertIn(ladder_after, claimed_duels)
+        self.assertIsNotNone(first_finals_req)
+
+        # Platform error + retry inside finals batch
+        self.poll_result(first_finals_req['run_id'], 'platform_error', reason='wall_timeout')
+        self.assertTrue(self.worker.review_next())
+        retry = self.manager.json(f'{path}/retry', {'run_id': first_finals_req['run_id']}, method='POST')
+        self.assertTrue(retry['retry_run_id'].endswith('.2'))
+
+        # Stop the batch cleanly
+        stopped = self.manager.json(f'{path}/stop', method='POST')
+        self.assertEqual(stopped['state'], 'stopped')
+
+        # Second finals batch: S1 double_loss triggers automatic byes for F1, F3 and F5
+        path2 = 'load-tests/finals-bye'
+        self.manager.json(path2, {'teams': teams16, 'rules': 'finals', 'mode': 'finals'}, method='POST')
+        settled_duels = set()
+        while self.worker.submit_next():
+            req = self.arena.submitted[-1]
+            if not req['duel_id'].startswith('duel-finals-') or req['duel_id'] in settled_duels:
+                continue
+            cur = self.manager.json(path2)
+            s1_duel = cur['bracket']['matches']['S1']['duel_id']
+            self._settle_finals_by_seed(req, double_loss=(req['duel_id'] == s1_duel))
+            settled_duels.add(req['duel_id'])
+
+        done = self.manager.json(path2)
+        self.assertEqual(done['state'], 'finished')
+        self.assertEqual(done['bracket']['matches']['S1']['outcome'], 'double_loss')
+        self.assertEqual(done['bracket']['matches']['F1']['status'], 'bye')
+        self.assertEqual(done['bracket']['matches']['F3']['status'], 'bye')
+        self.assertEqual(done['bracket']['matches']['F5']['status'], 'bye')
+        self.assertEqual(done['bracket']['matches']['F6']['status'], 'finished')

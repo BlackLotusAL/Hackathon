@@ -184,7 +184,9 @@
     .replay-side [data-state] { font-size: 12px; color: var(--muted); }
     .replay-timeline { width: 100%; margin: 0; accent-color: var(--ink); }
     .replay-controls button { padding: 5px 9px; }
-    .replay-controls [aria-pressed="true"] { background: var(--accent); color: #15171a; border-color: var(--accent); }
+    .replay-controls [aria-pressed="true"], #finals-bracket-section [aria-pressed="true"] {
+      background: var(--accent); color: #15171a; border-color: var(--accent);
+    }
     .replay-detail { padding: 6px 9px; border-left: 3px solid var(--line); background: var(--surface); font-size: 13px; }
     #replay-boost { border-color: var(--replay-boost); }
     .replay-log { border-top: 1px solid var(--ink); }
@@ -230,6 +232,131 @@
     .check-state[data-level="fail"] { color: var(--error); }
     .check-state[data-level="warn"] { color: var(--muted); }
     #arena { margin-top: 8px; }
+
+    /* ---------- 决赛批次录入与全景对阵图（参考 决赛直播.html） ---------- */
+    .finals-seed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .finals-seed-cell {
+      display: grid; grid-template-columns: 30px minmax(0, 1fr) 22px; align-items: center; gap: 5px;
+      padding: 3px 5px; border: 1px solid var(--line); background: var(--bg);
+    }
+    .finals-seed-num { font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--muted); text-align: center; }
+    .finals-seed-cell input { padding: 3px 5px; font-size: 12.5px; }
+    .finals-seed-grp {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 800; text-align: center;
+      padding: 1px 0; border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    }
+    .finals-group-preview {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+      padding: 7px; border: 1px solid var(--line); background: var(--bg); font-size: 11.5px;
+    }
+    .finals-gp-col { display: grid; gap: 2px; align-content: start; min-width: 0; }
+    .finals-gp-col strong { font-size: 11.5px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+    .finals-gp-col span { font-family: var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .finals-gp-col span.filled { color: var(--ink); font-weight: 650; }
+    .finals-bracket-wrap { border: 1px solid var(--ink); background: var(--surface); overflow: hidden; }
+    .fb-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--bg);
+    }
+    .fb-title { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 900; }
+    .fb-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 12px; font-weight: 800;
+      padding: 2px 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    }
+    .fb-pill.running { border-color: var(--blue); color: var(--blue); }
+    .fb-pill.done { border-color: var(--online); color: var(--online); }
+    .fb-pill.stopped { border-color: var(--error); color: var(--error); }
+    .fb-legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .fb-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .fb-legend i { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid #059669; }
+    .fb-stage { position: relative; width: 100%; overflow-x: auto; overflow-y: hidden; padding: 10px 12px 14px; background: var(--bg); }
+    .fb-scale-box { position: relative; margin: 0 auto; }
+    .fb-inner { position: relative; width: 1580px; padding: 6px 8px; transform-origin: top left; }
+    .fb-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .fb-grid {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 222px 200px 200px 200px 206px 282px;
+      column-gap: 54px; align-items: stretch;
+    }
+    .fb-col {
+      display: flex; flex-direction: column; padding: 9px 8px; border-radius: 6px;
+      background: var(--surface); border: 1.5px solid var(--line);
+    }
+    .fb-col.live-col { border-color: #ef4444; }
+    .fb-col.trophy-col { border-color: #d97706; }
+    .fb-head {
+      padding-bottom: 7px; margin-bottom: 10px; border-bottom: 2px solid var(--ink);
+      font-size: 13.5px; font-weight: 900; display: flex; justify-content: space-between; align-items: center;
+    }
+    .fb-head.live { border-bottom-color: #dc2626; }
+    .fb-head.trophy { border-bottom-color: #d97706; color: #b45309; }
+    .fb-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .fb-body.around { justify-content: space-around; padding: 18px 0; }
+    .fb-match {
+      background: var(--surface); border: 1.5px solid var(--line); border-radius: 6px;
+      padding: 7px 8px; display: grid; gap: 5px; cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .fb-match:hover { border-color: var(--blue); }
+    .fb-match.cur { border-color: #d97706; box-shadow: 0 0 0 2px rgba(245, 158, 11, .4); }
+    .fb-match.grand { border-color: #d97706; }
+    .fb-match.running { border-color: var(--blue); }
+    .fb-match.issue { border-color: var(--error); }
+    .fb-mh { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; }
+    .fb-badge {
+      font-size: 11px; font-family: var(--mono); font-weight: 800; padding: 1px 6px;
+      border-radius: 4px; background: var(--bg); color: var(--muted); white-space: nowrap;
+    }
+    .fb-badge.running { background: #dbeafe; color: #1d4ed8; }
+    .fb-badge.done { background: #d1fae5; color: #047857; }
+    .fb-badge.issue { background: #fee2e2; color: #b91c1c; }
+    .fb-badge.bye { background: #ecfdf5; color: #047857; }
+    .fb-slot {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 4px 7px; font-size: 12.5px; border: 1px solid var(--line); border-radius: 4px;
+      background: var(--bg); color: var(--ink);
+    }
+    .fb-slot.win { border-color: #10b981; background: rgba(16, 185, 129, .14); font-weight: 800; }
+    .fb-slot.lose { border-color: rgba(220, 38, 38, .35); background: rgba(220, 38, 38, .08); opacity: .82; }
+    .fb-slot.gold { border-color: #d97706; background: rgba(245, 158, 11, .2); font-weight: 800; }
+    .fb-slot.silver { border-color: #64748b; background: rgba(148, 163, 184, .18); font-weight: 800; }
+    .fb-slot.bronze { border-color: #c2410c; background: rgba(234, 88, 12, .16); font-weight: 800; }
+    .fb-slot-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .fb-slot-sub { font-size: 11px; color: var(--muted); margin-left: 4px; font-weight: 400; }
+    .fb-mini-bar { height: 3px; background: var(--line); border-radius: 99px; overflow: hidden; }
+    .fb-mini-bar > i { display: block; height: 100%; background: var(--blue); transition: width .25s; }
+    .fb-match.done .fb-mini-bar > i { background: #10b981; }
+    .fb-bye {
+      border: 1.5px dashed #059669; border-radius: 6px; background: rgba(16, 185, 129, .1);
+      padding: 7px 9px; font-size: 12px;
+    }
+    .fb-trophy-card {
+      display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 7px;
+      padding: 5px 8px; border-radius: 6px; border: 1.5px solid var(--line); background: var(--bg);
+    }
+    .fb-trophy-card.gold { border-color: #d97706; background: rgba(245, 158, 11, .18); }
+    .fb-trophy-card.silver { border-color: #64748b; background: rgba(148, 163, 184, .16); }
+    .fb-trophy-card.bronze { border-color: #c2410c; background: rgba(234, 88, 12, .14); }
+    .fb-trophy-ico { width: 30px; height: 30px; display: grid; place-items: center; }
+    .fb-trophy-ico svg { width: 28px; height: 28px; display: block; }
+    .fb-trophy-meta { min-width: 0; display: grid; gap: 1px; }
+    .fb-trophy-rank { font-size: 11px; font-weight: 800; color: var(--muted); line-height: 1.15; }
+    .fb-trophy-name { font-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fb-trophy-rec { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .fb-rank-list { display: grid; gap: 3px; margin-top: 4px; padding-top: 5px; border-top: 1px dashed var(--line); }
+    .fb-rank-row {
+      display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; gap: 6px;
+      padding: 3px 6px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); font-size: 12px;
+    }
+    .fb-rank-row.top6 { border-color: var(--blue); }
+    .fb-rk-num { font-family: var(--mono); font-weight: 800; font-size: 11px; text-align: center; color: var(--muted); }
+    .fb-rk-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fb-rk-tag { font-size: 10.5px; color: var(--muted); padding: 0 5px; border: 1px solid var(--line); border-radius: 3px; white-space: nowrap; }
+    .fb-rk-rec { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .finals-detail-box { padding: 14px 16px; border-top: 1px solid var(--ink); background: var(--surface); }
+    @media (max-width: 570px) {
+      .finals-group-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .page:not([hidden]) > .reveal, .check-items li { animation: none; }
@@ -336,11 +463,12 @@
             <label class="field">批次类型
               <select id="batch-type">
                 <option value="independent">独立批次</option>
+                <option id="batch-finals" value="finals">决赛对战</option>
                 <option id="batch-official" value="official">正式初赛</option>
               </select>
             </label>
             <label id="batch-id-field" class="field">批次编号<input id="batch-id" class="mono" type="text" pattern="load-[A-Za-z0-9_\-]{1,40}" placeholder="load-trial-1" autocomplete="off" required></label>
-            <fieldset class="team-selection">
+            <fieldset id="batch-standard-teams" class="team-selection">
               <legend>配置方式</legend>
               <div class="segment">
                 <label><input type="radio" name="team-mode" value="range" checked><span>编号范围</span></label>
@@ -355,6 +483,15 @@
                 <textarea name="teams" class="mono" rows="3" placeholder="team001, team003, team004" spellcheck="false" required disabled></textarea>
               </label>
               <p class="muted" data-team-count hidden></p>
+            </fieldset>
+            <fieldset id="batch-finals-teams" class="team-selection" hidden>
+              <legend>初赛前 1–16 名参赛名单</legend>
+              <div class="actions">
+                <button type="button" id="finals-clear-seeds">清空</button>
+              </div>
+              <div id="finals-seed-grid" class="finals-seed-grid"></div>
+              <div id="finals-group-preview" class="finals-group-preview" aria-label="蛇形分组预览"></div>
+              <p id="finals-roster-summary" class="muted"></p>
             </fieldset>
             <button id="batch-start" class="primary" type="submit">开始对战</button>
           </form>
@@ -392,6 +529,25 @@
         </div>
       </section>
     </div>
+    <section id="finals-bracket-section" class="block reveal" aria-labelledby="finals-bracket-title" hidden>
+      <header class="section-head">
+        <h2 id="finals-bracket-title">全景对阵图</h2>
+        <div class="actions">
+          <button type="button" id="finals-zoom-fit" aria-pressed="true">适配宽度</button>
+          <button type="button" id="finals-zoom-full" aria-pressed="false">100% 视图</button>
+        </div>
+      </header>
+      <div class="finals-bracket-wrap">
+        <div id="finals-bracket-host"></div>
+        <div id="finals-detail-box" class="finals-detail-box form-stack" hidden>
+          <div class="result-line">
+            <strong id="finals-detail-title">对阵明细</strong>
+            <span id="finals-detail-sub" class="mono muted"></span>
+          </div>
+          <div id="finals-detail-body" class="form-stack"></div>
+        </div>
+      </div>
+    </section>
     <section id="game-progress-section" class="block reveal" aria-labelledby="games-title" hidden>
       <header class="section-head"><h2 id="games-title">预定局进度</h2></header>
       <dl id="games" class="stats-grid"></dl>
@@ -482,6 +638,7 @@
   const rulings = '/admin/rulings';
   const teamId = /^team[0-9]{3}$/;
   const prelimEnabled = document.body.dataset.phase === 'prelim';
+  const finalsEnabled = ['finals-ladder', 'finals'].includes(document.body.dataset.phase);
   const tabs = Array.from(document.querySelectorAll('.tabs a'));
   const rules = (document.body.dataset.phase || '').startsWith('finals') ? 'finals' : 'prelim';
   const stateLabel = {
@@ -499,11 +656,15 @@
   let pendingRulings = [];
   let selectedBatch = '';
   let selectedManual = '';
+  let finalsBatchData = null;
+  let finalsSelectedTarget = null;
+  let finalsZoomMode = 'fit';
   let autoReplay = false;
   let replayRequest;
   let replayPage = 0;
 
   const isOfficialBatch = () => node('batch-type').value === 'official';
+  const isFinalsBatch = () => node('batch-type').value === 'finals';
 
   function teamEditor() {
     const form = node('batch-form');
@@ -534,9 +695,15 @@
     }
 
     function update() {
-      rangeBox.hidden = listMode.checked;
-      listBox.hidden = listField.disabled = !listMode.checked;
-      for (const field of rangeFields) field.disabled = listMode.checked;
+      const finals = isFinalsBatch();
+      rangeBox.hidden = finals || listMode.checked;
+      listBox.hidden = finals || !listMode.checked;
+      listField.disabled = finals || !listMode.checked;
+      for (const field of rangeFields) field.disabled = finals || listMode.checked;
+      if (finals) {
+        summary.hidden = true;
+        return;
+      }
       try {
         const {count} = selection();
         const duels = count * (count - 1) / 2;
@@ -548,7 +715,7 @@
     }
 
     form.addEventListener('input', event => {
-      if (event.target.closest('.team-selection')) {
+      if (event.target.closest('#batch-standard-teams')) {
         edited = true;
         update();
       }
@@ -603,8 +770,9 @@
   }
 
   function gameStats(games, attempts) {
+    const total = games.expected_total || games.total;
     return [
-      ['有效局数', `${games.effective} / ${games.total}`], ['裁定免打', games.waived],
+      ['有效局数', `${games.effective} / ${total}`], ['裁定免打', games.waived],
       ['待提交', games.pending], ['等待 Arena 结果', games.waiting_result], ['待复核', games.waiting_review],
       ['待人工处理', games.awaiting_action], ['交付未确认', games.unconfirmed],
       ['重跑尝试', attempts.retries], ['作废尝试', attempts.voided]
@@ -628,9 +796,11 @@ function renderAttention(attention, path) {
 
   function syncControls() {
     const official = isOfficialBatch();
+    const finals = isFinalsBatch();
     const frozen = official && !['empty', 'roster_imported'].includes(officialState);
-    node('batch-start').disabled = changing || frozen;
-    node('batch-start').textContent = frozen && officialState ? '正式初赛已编排' : '开始对战';
+    node('batch-start').disabled = changing || frozen || (finals && !finalsEnabled);
+    node('batch-start').textContent = frozen && officialState ? '正式初赛已编排'
+      : finals ? '启动后台自动运行决赛' : '开始对战';
     node('batch-stop').hidden = selectedBatch === 'official' || batchState !== 'running';
     node('batch-stop').disabled = changing;
     node('confirm').disabled = changing || selectedBatch !== 'official' || batchState !== 'awaiting_confirmation';
@@ -640,13 +810,27 @@ function renderAttention(attention, path) {
   }
 
   function syncBatchConfiguration() {
-    const allowed = prelimEnabled;
-    node('batch-official').hidden = node('batch-official').disabled = !allowed;
-    if (!allowed && isOfficialBatch()) node('batch-type').value = 'independent';
+    const allowedOfficial = prelimEnabled;
+    node('batch-official').hidden = node('batch-official').disabled = !allowedOfficial;
+    node('batch-finals').hidden = node('batch-finals').disabled = !finalsEnabled;
+    if (!allowedOfficial && isOfficialBatch()) node('batch-type').value = 'independent';
+    if (!finalsEnabled && isFinalsBatch()) node('batch-type').value = 'independent';
     const official = isOfficialBatch();
-    node('batch-id-field').hidden = node('batch-id').disabled = official;
+    const finals = isFinalsBatch();
+    const idField = node('batch-id');
+    node('batch-id-field').hidden = idField.disabled = official;
+    if (finals) {
+      idField.pattern = 'finals-[A-Za-z0-9_\\-]{1,40}';
+      idField.placeholder = 'finals-2026-1';
+    } else {
+      idField.pattern = 'load-[A-Za-z0-9_\\-]{1,40}';
+      idField.placeholder = 'load-trial-1';
+    }
+    node('batch-standard-teams').hidden = finals;
+    node('batch-finals-teams').hidden = !finals;
     if (official) batchEditor.restore(officialDraft);
     batchEditor.update();
+    if (finals) updateFinalsPreview();
     syncControls();
   }
 
@@ -658,9 +842,13 @@ function renderAttention(attention, path) {
     if (selectedBatch === batchId) return;
     selectedBatch = batchId;
     batchState = undefined;
+    finalsBatchData = null;
+    finalsSelectedTarget = null;
     replayPage = 0;
     clearReplay();
     node('batch-replay-records').hidden = true;
+    node('finals-bracket-section').hidden = true;
+    node('finals-detail-box').hidden = true;
     syncControls();
   }
 
@@ -671,7 +859,10 @@ function renderAttention(attention, path) {
       officialState = official.state;
       officialDraft = officialState === 'roster_imported' ? official.teams : [];
       syncBatchConfiguration();
-      const options = history.batches.map(batch => [batch.batch_id, batch.batch_id]);
+      const options = history.batches.map(batch => [
+        batch.batch_id,
+        batch.mode === 'finals' ? `${batch.batch_id}（决赛）` : batch.batch_id
+      ]);
       if (officialState !== 'empty') options.unshift(['official', '正式初赛']);
       if (!options.some(([id]) => id === selectedBatch)) selectBatch(options[0]?.[0] || '');
       selectOptions('batch-history', options, selectedBatch);
@@ -679,7 +870,8 @@ function renderAttention(attention, path) {
       node('batch-details').hidden = !selectedBatch;
       if (!selectedBatch) {
         node('game-progress-section').hidden = node('attention-section').hidden =
-          node('ranking-section').hidden = node('batch-replay-records').hidden = true;
+          node('ranking-section').hidden = node('batch-replay-records').hidden =
+          node('finals-bracket-section').hidden = true;
         return;
       }
       const details = selectedBatch === 'official' ? renderBatch(official) :
@@ -694,8 +886,9 @@ function renderAttention(attention, path) {
   function renderBatch(data) {
     const {duels, games, attempts, teams, attention, state} = data;
     const official = selectedBatch === 'official';
+    const isFinals = data.mode === 'finals' && Boolean(data.bracket);
     batchState = state;
-    node('batch-state').textContent = stateLabel[state];
+    node('batch-state').textContent = isFinals ? `${stateLabel[state]} · ${data.bracket.current_stage}` : stateLabel[state];
     node('batch-count').textContent = `${duels.settled} / ${duels.total}`;
     const percent = duels.total ? Math.round(100 * duels.settled / duels.total) : 0;
     const bar = node('batch-bar');
@@ -715,9 +908,23 @@ function renderAttention(attention, path) {
     pairs('games', gameStats(games, attempts));
     node('game-progress-section').hidden = state === 'roster_imported';
     node('roster-title').textContent = `参赛队伍（${teams.length}）`;
-    rows('roster', teams.map(team => [team.team_id, team.name || '—', team.withdrawn ? '已退赛' : '参赛']));
+    rows('roster', teams.map(team => [
+      team.seed ? `#${team.seed} ${team.team_id} (${team.group}组)` : team.team_id,
+      team.name || '—',
+      team.withdrawn ? '已退赛' : '参赛'
+    ]));
     const path = official ? base : `${loadTests}/${data.batch_id}`;
     renderAttention(attention, `${path}/retry`);
+
+    if (isFinals) {
+      finalsBatchData = data;
+      renderFinalsBracket(data);
+      if (finalsSelectedTarget) renderFinalsDetail(data, finalsSelectedTarget);
+    } else {
+      finalsBatchData = null;
+      node('finals-bracket-section').hidden = true;
+      node('finals-detail-box').hidden = true;
+    }
 
     node('batch-actions').hidden = !official;
     const download = node('export');
@@ -976,6 +1183,400 @@ function post(path, data) {
     }
   }
 
+  /* ---------- 决赛批次录入与全景对阵图（融入批量对战） ---------- */
+  const FINALS_GROUP_SEEDS = {A: [1, 8, 9, 16], B: [2, 7, 10, 15], C: [3, 6, 11, 14], D: [4, 5, 12, 13]};
+  const FINALS_SEED_GROUP = {};
+  for (const [grp, seeds] of Object.entries(FINALS_GROUP_SEEDS)) {
+    for (const s of seeds) FINALS_SEED_GROUP[s] = grp;
+  }
+  const FINALS_TROPHY_SVG = {
+    gold: '<svg viewBox="0 0 36 36" fill="none"><path d="M11 6h14v9c0 4.2-3.1 7.5-7 7.5s-7-3.3-7-7.5V6z" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/><path d="M11 8H6.5c0 4.5 1.8 7.2 4.8 7.6M25 8h4.5c0 4.5-1.8 7.2-4.8 7.6" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/><path d="M18 22.5V27M13 27h10l1.5 3.5h-13L13 27z" fill="#d97706" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 9.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6L18 15.1l-2.4 1.3.5-2.6-1.9-1.8 2.6-.4L18 9.2z" fill="#fef9c3"/></svg>',
+    silver: '<svg viewBox="0 0 36 36" fill="none"><path d="M11.5 7h13v8.2c0 3.9-2.9 7-6.5 7s-6.5-3.1-6.5-7V7z" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/><path d="M11.5 9H7.5c0 4 1.6 6.4 4.2 6.8M24.5 9h4c0 4-1.6 6.4-4.2 6.8" stroke="#64748b" stroke-width="1.8" stroke-linecap="round"/><path d="M18 22.2V27M13.5 27h9l1.2 3.2h-11.4L13.5 27z" fill="#94a3b8" stroke="#475569" stroke-width="1.6" stroke-linejoin="round"/><text x="18" y="16.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#334155" font-family="monospace">2</text></svg>',
+    bronze: '<svg viewBox="0 0 36 36" fill="none"><path d="M12 7.5h12v7.8c0 3.7-2.7 6.7-6 6.7s-6-3-6-6.7V7.5z" fill="#ea8a47" stroke="#9a3412" stroke-width="1.8"/><path d="M12 9.5H8.2c0 3.7 1.5 5.9 4 6.3M24 9.5h3.8c0 3.7-1.5 5.9-4 6.3" stroke="#c2410c" stroke-width="1.8" stroke-linecap="round"/><path d="M18 22V27M13.8 27h8.4l1.1 3h-10.6L13.8 27z" fill="#c2410c" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round"/><text x="18" y="16.8" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff7ed" font-family="monospace">3</text></svg>',
+    rank4: '<svg viewBox="0 0 36 36" fill="none"><path d="M18 5l10 4v8.5c0 6.5-4.3 11.2-10 13.5-5.7-2.3-10-7-10-13.5V9l10-4z" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/><text x="18" y="21.5" text-anchor="middle" font-size="11" font-weight="900" fill="#334155" font-family="monospace">4</text></svg>'
+  };
+
+  function escHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function initFinalsSeedEditor() {
+    const grid = node('finals-seed-grid');
+    const frag = document.createDocumentFragment();
+    for (let seed = 1; seed <= 16; seed++) {
+      const cell = document.createElement('div');
+      cell.className = 'finals-seed-cell';
+      const num = document.createElement('span');
+      num.className = 'finals-seed-num';
+      num.textContent = `#${seed}`;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'mono';
+      input.id = `finals-seed-${seed}`;
+      input.placeholder = `team${String(seed).padStart(3, '0')}`;
+      input.autocomplete = 'off';
+      input.setAttribute('aria-label', `初赛第 ${seed} 名队伍编号`);
+      const grp = document.createElement('span');
+      grp.className = 'finals-seed-grp';
+      grp.textContent = FINALS_SEED_GROUP[seed];
+      cell.append(num, input, grp);
+      frag.append(cell);
+    }
+    grid.replaceChildren(frag);
+    updateFinalsPreview();
+  }
+
+  function getFinalsSeedValues() {
+    const list = [];
+    for (let seed = 1; seed <= 16; seed++) {
+      list.push((node(`finals-seed-${seed}`)?.value || '').trim());
+    }
+    return list;
+  }
+
+  function setFinalsSeedValues(teams) {
+    for (let seed = 1; seed <= 16; seed++) {
+      const input = node(`finals-seed-${seed}`);
+      if (input) input.value = teams[seed - 1] || '';
+    }
+    updateFinalsPreview();
+  }
+
+  function updateFinalsPreview() {
+    const values = getFinalsSeedValues();
+    const preview = node('finals-group-preview');
+    const frag = document.createDocumentFragment();
+    for (const grp of ['A', 'B', 'C', 'D']) {
+      const col = document.createElement('div');
+      col.className = 'finals-gp-col';
+      const title = document.createElement('strong');
+      title.textContent = `Group ${grp}`;
+      col.append(title);
+      for (const seed of FINALS_GROUP_SEEDS[grp]) {
+        const tid = values[seed - 1];
+        const line = document.createElement('span');
+        if (tid) line.className = 'filled';
+        line.textContent = `#${seed} ${tid || '待填'}`;
+        col.append(line);
+      }
+      frag.append(col);
+    }
+    preview.replaceChildren(frag);
+
+    const filled = values.filter(Boolean);
+    const unique = new Set(filled.filter(v => teamId.test(v))).size;
+    node('finals-roster-summary').textContent =
+      `已填 ${filled.length}/16 队（有效唯一 ${unique} 队） · 34 场对决 · 204 局`;
+  }
+
+  function readFinalsTeams() {
+    const values = getFinalsSeedValues();
+    if (values.some(v => !v)) throw new Error('请完整填写初赛第 1 至 16 名的队伍编号（team_id）。');
+    const bad = values.findIndex(v => !teamId.test(v));
+    if (bad >= 0) throw new Error(`第 ${bad + 1} 名编号 ${values[bad]} 无效，应为 team 加三位数字。`);
+    if (new Set(values).size !== 16) throw new Error('参赛队伍编号存在重复，请检查第 1–16 名名单。');
+    return values;
+  }
+
+  function finalsTeamDisplay(tid, teamMap) {
+    if (!tid) return '待定';
+    const meta = teamMap[tid];
+    if (meta && meta.name) return `${escHtml(tid)}<span class="fb-slot-sub">${escHtml(meta.name)}</span>`;
+    return escHtml(tid);
+  }
+
+  function renderFinalsBracket(data) {
+    const bracket = data.bracket;
+    node('finals-bracket-section').hidden = false;
+    const host = node('finals-bracket-host');
+    const teamMap = {};
+    for (const t of data.teams) teamMap[t.team_id] = t;
+
+    const pillCls = data.state === 'finished' ? 'done' : data.state === 'stopped' ? 'stopped' : 'running';
+    const pillTxt = data.state === 'finished' ? '🏆 全部完赛'
+      : data.state === 'stopped' ? '已终止' : `执行中 · ${bracket.current_stage}`;
+
+    function groupCard(g) {
+      const grp = bracket.groups[g];
+      const badgeCls = grp.done ? 'done' : (grp.finished_matches > 0 ? 'running' : '');
+      const badgeTxt = grp.done ? '完赛 6/6' : `${grp.finished_matches}/6 场`;
+      const cur = finalsSelectedTarget && finalsSelectedTarget.type === 'group' && finalsSelectedTarget.id === g;
+      const rowsHtml = grp.standings.map((r, idx) => {
+        const cls = grp.done ? (idx < 2 ? 'win' : 'lose') : '';
+        const idAttr = idx < 2 ? ` id="fb-G${g}${idx + 1}"` : '';
+        const tag = grp.done ? (idx === 0 ? '头名' : idx === 1 ? '次名' : `${r.mw}-${r.ml}`) : `${r.mw}-${r.ml} (${r.gw}:${r.gl})`;
+        return `<div class="fb-slot ${cls}"${idAttr}>` +
+          `<span class="fb-slot-name">${idx + 1}. ${finalsTeamDisplay(r.team_id, teamMap)}</span>` +
+          `<span class="mono" style="font-size:11px;flex:none">${escHtml(tag)}</span></div>`;
+      }).join('');
+      const pct = Math.round(100 * grp.finished_matches / Math.max(1, grp.total_matches));
+      return `<div class="fb-match${cur ? ' cur' : ''}${grp.done ? ' done' : ' running'}" data-fb-group="${g}" title="点击查看 ${g} 组 6 场明细">` +
+        `<div class="fb-mh"><span>Group ${g}</span><span class="fb-badge ${badgeCls}">${badgeTxt}</span></div>` +
+        rowsHtml +
+        `<div class="fb-mini-bar"><i style="width:${pct}%"></i></div>` +
+      '</div>';
+    }
+
+    function matchBox(slotId, shortLabel) {
+      const m = bracket.matches[slotId];
+      const cur = finalsSelectedTarget && finalsSelectedTarget.type === 'match' && finalsSelectedTarget.id === slotId;
+      const isDone = m.status === 'finished' || m.status === 'bye' || m.status === 'vacant';
+      const wA = m.team_a ? (m.games_won[m.team_a] ?? 0) : 0;
+      const wB = m.team_b ? (m.games_won[m.team_b] ?? 0) : 0;
+
+      let badgeCls = '', badgeTxt = '待定';
+      if (m.status === 'finished') {
+        badgeCls = 'done';
+        badgeTxt = m.outcome === 'double_loss' ? '双败' : `完赛 ${wA}:${wB}`;
+      } else if (m.status === 'bye') {
+        badgeCls = 'bye'; badgeTxt = '轮空晋级';
+      } else if (m.status === 'vacant') {
+        badgeTxt = '空缺';
+      } else if (m.status === 'stopped') {
+        badgeCls = 'issue'; badgeTxt = '已终止';
+      } else if (m.status === 'running') {
+        badgeCls = m.has_issue || m.awaiting_ruling ? 'issue' : 'running';
+        badgeTxt = m.awaiting_ruling ? '待裁定' : (m.has_issue ? '待处理' : `进行中 ${m.games_done}/${m.games_total}`);
+      }
+
+      function slotCls(tid) {
+        if (!isDone || !tid) return '';
+        if (slotId === 'F6') return m.winner === tid ? 'gold' : (m.loser === tid ? 'silver' : 'lose');
+        if (slotId === 'F5') return m.winner === tid ? 'bronze' : 'lose';
+        return m.winner === tid ? 'win' : 'lose';
+      }
+
+      const pct = isDone ? 100 : (m.games_total ? Math.round(100 * m.games_done / m.games_total) : 0);
+      const cardCls = [
+        'fb-match',
+        slotId === 'F6' ? 'grand' : '',
+        cur ? 'cur' : '',
+        isDone ? 'done' : '',
+        m.status === 'running' ? (m.has_issue || m.awaiting_ruling ? 'issue' : 'running') : ''
+      ].filter(Boolean).join(' ');
+
+      return `<div class="${cardCls}" id="fb-${slotId}" data-fb-slot="${slotId}" title="点击查看 ${escHtml(m.label)} 详情与回放">` +
+        `<div class="fb-mh"><span>${escHtml(shortLabel)}</span><span class="fb-badge ${badgeCls}">${escHtml(badgeTxt)}</span></div>` +
+        `<div class="fb-slot ${slotCls(m.team_a)}" id="fb-${slotId}-0"><span class="fb-slot-name">${finalsTeamDisplay(m.team_a, teamMap)}</span><span class="mono">${m.team_a ? wA : '—'}</span></div>` +
+        `<div class="fb-slot ${slotCls(m.team_b)}" id="fb-${slotId}-1"><span class="fb-slot-name">${finalsTeamDisplay(m.team_b, teamMap)}</span><span class="mono">${m.team_b ? wB : '—'}</span></div>` +
+        (m.status === 'running' || isDone ? `<div class="fb-mini-bar"><i style="width:${pct}%"></i></div>` : '') +
+      '</div>';
+    }
+
+    const wS1 = bracket.matches.S1.winner;
+    const wS2 = bracket.matches.S2.winner;
+    const [r1, r2, r3, r4, ...restRanks] = bracket.rankings;
+
+    function trophyCard(entry, cls, icoKey, idAttr, title) {
+      const nameHtml = entry.team_id ? finalsTeamDisplay(entry.team_id, teamMap) : '<span style="color:var(--muted);font-weight:500">待决出</span>';
+      const rec = entry.team_id ? `${entry.mw}胜${entry.ml}负` : '—';
+      return `<div class="fb-trophy-card ${cls}" id="${idAttr}">` +
+        `<div class="fb-trophy-ico">${FINALS_TROPHY_SVG[icoKey]}</div>` +
+        `<div class="fb-trophy-meta"><span class="fb-trophy-rank">${title}</span><span class="fb-trophy-name">${nameHtml}</span></div>` +
+        `<span class="fb-trophy-rec">${rec}</span>` +
+      '</div>';
+    }
+
+    const list5to16Html = '<div class="fb-rank-list">' + restRanks.map(row => {
+      const cls = row.rank <= 6 ? 'top6' : '';
+      const nm = row.team_id ? finalsTeamDisplay(row.team_id, teamMap) : '<span style="color:var(--muted);font-weight:500">待决出</span>';
+      const rec = row.team_id ? `${row.mw}胜${row.ml}负` : '—';
+      return `<div class="fb-rank-row ${cls}">` +
+        `<span class="fb-rk-num">#${row.rank}</span>` +
+        `<span class="fb-rk-name">${nm}</span>` +
+        `<span class="fb-rk-tag">${escHtml(row.tag)}</span>` +
+        `<span class="fb-rk-rec">${rec}</span>` +
+      '</div>';
+    }).join('') + '</div>';
+
+    host.innerHTML =
+      '<div class="fb-banner">' +
+        `<div class="fb-title"><span>🏆 全景对阵图</span><span class="fb-pill ${pillCls}">${escHtml(pillTxt)}</span></div>` +
+        '<div class="fb-legend">' +
+          '<span><i style="border-color:#059669"></i>晋级</span>' +
+          '<span><i style="border-color:#059669;border-top-style:dashed"></i>轮空直通</span>' +
+          '<span><i style="border-color:#dc2626"></i>负者</span>' +
+          '<span class="muted">点击任意小组或场次查看单局明细与回放</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fb-stage" id="fb-stage">' +
+        '<div class="fb-scale-box" id="fb-scale-box">' +
+          '<div class="fb-inner" id="fb-inner">' +
+            '<svg class="fb-svg" id="fb-svg"></svg>' +
+            '<div class="fb-grid">' +
+              '<div class="fb-col"><div class="fb-head"><span>小组单循环</span><span class="mono muted">24场</span></div><div class="fb-body">' +
+                `<div style="display:grid;gap:8px">${groupCard('A')}${groupCard('B')}</div>` +
+                `<div style="display:grid;gap:8px;margin-top:12px">${groupCard('C')}${groupCard('D')}</div>` +
+              '</div></div>' +
+              '<div class="fb-col"><div class="fb-head"><span>双轨附加赛</span><span class="mono muted">4场</span></div><div class="fb-body">' +
+                `<div style="display:grid;gap:12px">${matchBox('S1', 'S1 · 轮空赛')}${matchBox('P1', 'P1 · 附加赛')}</div>` +
+                `<div style="display:grid;gap:12px;margin-top:16px">${matchBox('P2', 'P2 · 附加赛')}${matchBox('S2', 'S2 · 轮空赛')}</div>` +
+              '</div></div>' +
+              '<div class="fb-col"><div class="fb-head"><span>6 进 4</span><span class="mono muted">2场</span></div><div class="fb-body">' +
+                `<div class="fb-bye" id="fb-BYE1"><div style="color:#059669;font-weight:900">轮空直通 SF1</div><div style="font-weight:700;margin-top:2px">${wS1 ? finalsTeamDisplay(wS1, teamMap) : 'S1 胜者'}</div></div>` +
+                `<div style="display:grid;gap:14px">${matchBox('F1', 'F1 · 6 进 4')}${matchBox('F2', 'F2 · 6 进 4')}</div>` +
+                `<div class="fb-bye" id="fb-BYE2"><div style="color:#059669;font-weight:900">轮空直通 SF2</div><div style="font-weight:700;margin-top:2px">${wS2 ? finalsTeamDisplay(wS2, teamMap) : 'S2 胜者'}</div></div>` +
+              '</div></div>' +
+              '<div class="fb-col live-col"><div class="fb-head live"><span>半决赛</span><span class="fb-badge running">2场</span></div><div class="fb-body around">' +
+                `${matchBox('F3', 'F3 · 半决赛 SF1')}${matchBox('F4', 'F4 · 半决赛 SF2')}` +
+              '</div></div>' +
+              '<div class="fb-col live-col"><div class="fb-head live"><span>冠军 & 季军赛</span><span class="fb-badge running">2场</span></div><div class="fb-body around">' +
+                `${matchBox('F6', 'F6 · 巅峰总决赛')}${matchBox('F5', 'F5 · 季军争夺战')}` +
+              '</div></div>' +
+              '<div class="fb-col trophy-col"><div class="fb-head trophy"><span>最终名次</span><span>🏆 1–16 名</span></div><div class="fb-body" style="justify-content:flex-start;gap:4px">' +
+                trophyCard(r1, 'gold', 'gold', 'fb-R1', '#1 冠军') +
+                trophyCard(r2, 'silver', 'silver', 'fb-R2', '#2 亚军') +
+                trophyCard(r3, 'bronze', 'bronze', 'fb-R3', '#3 季军') +
+                trophyCard(r4, '', 'rank4', 'fb-R4', '#4 殿军') +
+                list5to16Html +
+              '</div></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    host.querySelectorAll('[data-fb-slot]').forEach(el => {
+      el.addEventListener('click', () => {
+        finalsSelectedTarget = {type: 'match', id: el.getAttribute('data-fb-slot')};
+        renderFinalsBracket(finalsBatchData);
+        renderFinalsDetail(finalsBatchData, finalsSelectedTarget);
+      });
+    });
+    host.querySelectorAll('[data-fb-group]').forEach(el => {
+      el.addEventListener('click', () => {
+        finalsSelectedTarget = {type: 'group', id: el.getAttribute('data-fb-group')};
+        renderFinalsBracket(finalsBatchData);
+        renderFinalsDetail(finalsBatchData, finalsSelectedTarget);
+      });
+    });
+
+    layoutFinalsBracketSvg();
+  }
+
+  function layoutFinalsBracketSvg() {
+    requestAnimationFrame(() => {
+      const stage = node('fb-stage'), scaleBox = node('fb-scale-box'), inner = node('fb-inner'), svg = node('fb-svg');
+      if (!stage || !scaleBox || !inner || !svg || inner.offsetParent === null) return;
+      inner.style.transform = 'none';
+      const cRect = inner.getBoundingClientRect();
+      const natW = inner.scrollWidth, natH = inner.scrollHeight;
+      svg.setAttribute('width', String(natW));
+      svg.setAttribute('height', String(natH));
+      const edges = [
+        ['GA1', 'S1-0', '#059669', 0, 1], ['GB1', 'S1-1', '#059669', 0, 1],
+        ['GA2', 'P1-0', '#059669', 0, 1], ['GB2', 'P1-1', '#059669', 0, 1],
+        ['GC2', 'P2-0', '#059669', 0, 1], ['GD2', 'P2-1', '#059669', 0, 1],
+        ['GC1', 'S2-0', '#059669', 0, 1], ['GD1', 'S2-1', '#059669', 0, 1],
+        ['S1', 'BYE1', '#059669', 1, 0], ['BYE1', 'F3-0', '#059669', 1, 0],
+        ['S2', 'BYE2', '#059669', 1, 0], ['BYE2', 'F4-0', '#059669', 1, 0],
+        ['S1', 'F1-0', '#dc2626', 0, 0], ['P2', 'F1-1', '#059669', 0, 0],
+        ['S2', 'F2-0', '#dc2626', 0, 0], ['P1', 'F2-1', '#059669', 0, 0],
+        ['F2', 'F3-1', '#059669', 0, 0], ['F1', 'F4-1', '#059669', 0, 0],
+        ['F3', 'F6-0', '#059669', 0, 0], ['F4', 'F6-1', '#059669', 0, 0],
+        ['F3', 'F5-0', '#dc2626', 0, 0], ['F4', 'F5-1', '#dc2626', 0, 0],
+        ['F6', 'R1', '#d97706', 0, 0], ['F6', 'R2', '#64748b', 0, 0],
+        ['F5', 'R3', '#c2410c', 0, 0], ['F5', 'R4', '#dc2626', 0, 0]
+      ];
+      svg.innerHTML = edges.map(([fromId, toId, color, dashed, dotFlag]) => {
+        const a = node(`fb-${fromId}`), b = node(`fb-${toId}`);
+        if (!a || !b) return '';
+        const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+        const x1 = r1.right - cRect.left, y1 = r1.top + r1.height / 2 - cRect.top;
+        const x2 = r2.left - cRect.left, y2 = r2.top + r2.height / 2 - cRect.top;
+        const dx = Math.max(20, (x2 - x1) * 0.5);
+        const path = `<path d="M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="${dashed ? 2 : 1.7}" stroke-opacity="0.82"${dashed ? ' stroke-dasharray="6 4"' : ''} />`;
+        const dot = dotFlag ? `<circle cx="${x1}" cy="${y1}" r="2.8" fill="${color}" />` : '';
+        return path + dot;
+      }).join('');
+
+      const availW = Math.max(320, stage.clientWidth - 24);
+      const scale = finalsZoomMode === 'fit' ? Math.min(1, availW / Math.max(1, natW)) : 1;
+      inner.style.transform = `scale(${scale.toFixed(4)})`;
+      scaleBox.style.width = `${Math.ceil(natW * scale)}px`;
+      scaleBox.style.height = `${Math.ceil(natH * scale)}px`;
+    });
+  }
+
+  function renderFinalsDetail(data, target) {
+    const box = node('finals-detail-box');
+    const body = node('finals-detail-body');
+    const sub = node('finals-detail-sub');
+    const runStatusLabel = {
+      pending: '待提交', sending: '提交中', accepted: 'Arena 已受理', rejected: 'Arena 已拒绝',
+      unconfirmed: '交付未确认', resend: '待补发', queued: 'Arena 排队中', running: 'Arena 执行中',
+      finished: '待复核', platform_error: '平台故障', build_failed: '构建失败', void: '已作废',
+      held: '暂缓生效', awaiting_ruling: '待人工裁定', effective: '已生效', waived: '未纳入结算', cancelled: '已取消'
+    };
+    const matches = data.bracket.matches;
+    const list = target.type === 'group'
+      ? Object.values(matches)
+          .filter(m => m.stage === 'group' && m.group_name === target.id)
+          .sort((a, b) => (a.round_no - b.round_no) || a.slot_id.localeCompare(b.slot_id))
+      : (matches[target.id] ? [matches[target.id]] : []);
+    if (!list.length) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    sub.textContent = target.type === 'group' ? `Group ${target.id} · 共 6 场单循环` : list[0].label;
+
+    const frag = document.createDocumentFragment();
+    for (const m of list) {
+      const wrap = document.createElement('div');
+      wrap.className = 'form-stack';
+      const head = document.createElement('div');
+      head.className = 'result-line';
+      const left = document.createElement('strong');
+      left.textContent = `${m.label} · ${m.team_a || m.team_b ? `${m.team_a || '空缺'} vs ${m.team_b || '空缺'}` : '待前序赛程决出'}`;
+      const right = document.createElement('span');
+      right.className = 'mono muted';
+      const wA = m.team_a ? (m.games_won[m.team_a] ?? 0) : 0;
+      const wB = m.team_b ? (m.games_won[m.team_b] ?? 0) : 0;
+      if (m.status === 'finished') {
+        right.textContent = `${m.winner ? `${m.winner} 胜` : '双败'}（${wA}:${wB} · ${m.reason || '已结算'}）${m.duel_id ? ` · ${m.duel_id}` : ''}`;
+      } else if (m.status === 'bye') {
+        right.textContent = `${m.winner} 轮空晋级`;
+      } else if (m.status === 'vacant') {
+        right.textContent = '双方缺位';
+      } else if (m.status === 'running') {
+        right.textContent = `进行中 ${m.games_done}/${m.games_total}（${wA}:${wB}）${m.duel_id ? ` · ${m.duel_id}` : ''}`;
+      } else {
+        right.textContent = m.status === 'stopped' ? '已终止' : '等待前序对决结束';
+      }
+      head.append(left, right);
+      wrap.append(head);
+
+      if (m.runs && m.runs.length) {
+        const scroll = document.createElement('div');
+        scroll.className = 'scroll';
+        const table = document.createElement('table');
+        table.innerHTML = '<thead><tr><th>局序</th><th>蓝方 / 红方</th><th>执行编号</th><th>状态</th><th>胜方 / 比分</th></tr></thead>';
+        const tbody = document.createElement('tbody');
+        for (const run of m.runs) {
+          const tr = tbody.insertRow();
+          tr.insertCell().textContent = run.ordinal;
+          const botsCell = tr.insertCell();
+          botsCell.className = 'mono';
+          botsCell.textContent = run.bots.join(' / ');
+          const runCell = tr.insertCell();
+          if (run.has_replay) runCell.append(replayButton(run));
+          else runCell.textContent = run.run_id;
+          tr.insertCell().textContent = runStatusLabel[run.status] || run.status;
+          const scoreTxt = run.score ? `${run.score[run.bots[0]]} : ${run.score[run.bots[1]]}` : '';
+          const winTxt = run.winner ? `${run.winner}${scoreTxt ? ` (${scoreTxt})` : ''}` : (run.issue || (scoreTxt ? `双败 (${scoreTxt})` : '—'));
+          tr.insertCell().textContent = winTxt;
+        }
+        table.append(tbody);
+        scroll.append(table);
+        wrap.append(scroll);
+      }
+      frag.append(wrap);
+    }
+    body.replaceChildren(frag);
+  }
+
   function refresh() {
     if (changing || activePage === 'check') return;
     const current = ++version;
@@ -1014,17 +1615,44 @@ function post(path, data) {
     });
   }
 
+  initFinalsSeedEditor();
   node('batch-form').addEventListener('change', event => {
     if (event.target.id === 'batch-type') syncBatchConfiguration();
   });
+  node('finals-seed-grid').addEventListener('input', updateFinalsPreview);
+  node('finals-clear-seeds').addEventListener('click', () => {
+    setFinalsSeedValues([]);
+    message('batch-message', '');
+  });
+  node('finals-zoom-fit').addEventListener('click', () => {
+    finalsZoomMode = 'fit';
+    node('finals-zoom-fit').setAttribute('aria-pressed', 'true');
+    node('finals-zoom-full').setAttribute('aria-pressed', 'false');
+    layoutFinalsBracketSvg();
+  });
+  node('finals-zoom-full').addEventListener('click', () => {
+    finalsZoomMode = 'full';
+    node('finals-zoom-fit').setAttribute('aria-pressed', 'false');
+    node('finals-zoom-full').setAttribute('aria-pressed', 'true');
+    layoutFinalsBracketSvg();
+  });
+
   submit('batch-form', 'batch-message', () => {
-    const data = batchEditor.read();
     const options = {messageId: 'batch-message'};
     if (isOfficialBatch()) {
+      const data = batchEditor.read();
       change(`${base}/plan`, '正式初赛已编排', data, {
         ...options, onSuccess: () => selectBatch('official')
       });
+    } else if (isFinalsBatch()) {
+      const batch = encodeURIComponent(node('batch-id').value.trim());
+      const teams = readFinalsTeams();
+      change(`${loadTests}/${batch}`, '决赛批次已创建，系统将在后台自动推进全部 34 场对决',
+        {teams, rules: 'finals', mode: 'finals'}, {
+          ...options, onSuccess: result => selectBatch(result.batch_id)
+        });
     } else {
+      const data = batchEditor.read();
       const batch = encodeURIComponent(node('batch-id').value);
       change(`${loadTests}/${batch}`, '批次已创建', {...data, rules}, {
         ...options, onSuccess: result => selectBatch(result.batch_id)
@@ -1111,7 +1739,10 @@ function post(path, data) {
 
   syncBatchConfiguration();
   window.addEventListener('hashchange', showPage);
-  window.addEventListener('resize', moveTabIndicator);
+  window.addEventListener('resize', () => {
+    moveTabIndicator();
+    if (activePage === 'batch' && finalsBatchData) layoutFinalsBracketSvg();
+  });
   showPage();
   refreshArena();
   setInterval(refresh, 5000);

@@ -163,13 +163,36 @@ def _header(rows, sheet, shared):
     raise WorkbookError(f'「{sheet}」表缺少表头')
 
 
-def read_roster(data):
-    """Return row numbers and literal team ID/name pairs from the roster sheet."""
+def read_roster(data, *, allow_ranking=False):
+    """Return row numbers and literal team ID/name pairs from the roster (or ranking) sheet."""
     if len(data) > MAX_UPLOAD:
         raise WorkbookError('XLSX 队伍名单过大')
     try:
         with ZipFile(BytesIO(data)) as package:
             book = _Workbook(package)
+            if allow_ranking and '排名' in book.sheets:
+                rows = book.rows('排名')
+                columns = _header(rows, '排名', book.shared)
+                ids = [col for col, title in columns.items() if title == ROSTER_HEADERS[0]]
+                ranks = [col for col, title in columns.items() if title == RANK_HEADERS[0]]
+                names = [col for col, title in columns.items() if title == ROSTER_HEADERS[1]]
+                if len(ids) != 1 or len(ranks) > 1 or len(names) > 1:
+                    raise WorkbookError('「排名」表须包含唯一的「队伍编号」列')
+                entries = []
+                for number, cells, ns in rows:
+                    team = _value(cells.get(ids[0]), ns, book.shared, '排名', number)
+                    rank_text = _value(cells.get(ranks[0]), ns, book.shared, '排名', number) if ranks else ''
+                    name = _value(cells.get(names[0]), ns, book.shared, '排名', number) if names else ''
+                    if not (team or rank_text or name):
+                        continue
+                    rank_val = number
+                    if ranks:
+                        if not re.fullmatch(r'[1-9][0-9]*', rank_text):
+                            raise WorkbookError(f'「排名」第 {number} 行的名次须为正整数')
+                        rank_val = int(rank_text)
+                    entries.append((rank_val, number, team, name))
+                entries.sort(key=lambda item: (item[0], item[1]))
+                return [(number, team, name) for _, number, team, name in entries]
             rows = book.rows('队伍')
             columns = _header(rows, '队伍', book.shared)
             ids = [col for col, title in columns.items() if title == ROSTER_HEADERS[0]]

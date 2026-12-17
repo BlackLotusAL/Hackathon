@@ -12,6 +12,7 @@ TEAM_ID = re.compile(r'team[0-9]{3}')
 BASELINES = ('bot001', 'bot002', 'bot003')
 OFFICIAL_BATCH = 'official'
 LOAD_TEST_ID = re.compile(r'load-[A-Za-z0-9_-]{1,40}')
+FINALS_BATCH_ID = re.compile(r'finals-[A-Za-z0-9_-]{1,40}')
 GAME_TIE_ISSUE = '单局决胜指标全同，待主办方裁定'
 DUEL_TIE_ISSUE = '整场无可比较的单局或累计指标全同，待主办方裁定'
 DUEL_RULING_LABEL = '人工裁定（{}）'
@@ -65,7 +66,9 @@ def require_phase_available(connection, kind, *, load_test=False):
     requested = _LOAD_TEST_PREFIX + kind if load_test else kind
     previous = connection.execute(f'''
         SELECT {DUEL_PHASE} AS phase FROM duels d
-        WHERE d.closed_at IS NULL AND {ACTIVE_DUELS} AND ({DUEL_PHASE}) != ?
+        WHERE d.closed_at IS NULL AND {ACTIVE_DUELS}
+          AND NOT (d.batch_id IS NOT NULL AND d.batch_id LIKE 'finals-%')
+          AND ({DUEL_PHASE}) != ?
         ORDER BY d.id LIMIT 1
     ''', (requested,)).fetchone()
     if previous is not None:
