@@ -13,7 +13,8 @@ from .domain import (
     OFFICIAL_BATCH, TEAM_ID, ZONE, ContestError, encode, require_phase, require_phase_available,
 )
 from .duels import (
-    EffectiveGame, FORMAL_GAMES, REPLAY_REVIEWS, forfeit_result, formal_maps, insert_plan, save_result,
+    EffectiveGame, FINALS_FORMAL_GAMES, FORMAL_GAMES, REPLAY_REVIEWS, forfeit_result, formal_maps, insert_plan,
+    save_result,
 )
 from .workbook import DUEL_HEADERS, GAME_HEADERS, RANK_HEADERS, WorkbookError, read_roster, write_workbook
 
@@ -302,6 +303,7 @@ def _evaluate_finals_bracket(connection, batch, roster, *, blocked_duels=None, s
             duel_id = drow['duel_id']
             a, b = sub['sides']
             duel_runs = runs_by_duel.get(duel_id, [])
+            games_total = len(duel_runs) or FINALS_FORMAL_GAMES
             games_won, games_lost = {a: 0, b: 0}, {a: 0, b: 0}
             outcome, reason, winner, loser, games_done = None, None, None, None, 0
             if drow['result'] is not None:
@@ -311,7 +313,7 @@ def _evaluate_finals_bracket(connection, batch, roster, *, blocked_duels=None, s
                 reason = _result_reason(res, drow['ruled'])
                 winner = res['winner'] if outcome == 'win' else None
                 loser = (b if winner == a else a) if winner is not None else None
-                status, games_done = 'finished', FORMAL_GAMES
+                status, games_done = 'finished', games_total
             else:
                 status = 'stopped' if drow['closed_at'] is not None else 'running'
                 for r in duel_runs:
@@ -332,7 +334,7 @@ def _evaluate_finals_bracket(connection, batch, roster, *, blocked_duels=None, s
                 'slot_id': slot_id, 'stage': stage, 'group_name': group_name, 'round_no': round_no,
                 'label': label, 'team_a': a, 'team_b': b, 'duel_id': duel_id, 'status': status,
                 'winner': winner, 'loser': loser, 'games_won': games_won, 'games_lost': games_lost,
-                'games_done': games_done, 'games_total': FORMAL_GAMES, 'outcome': outcome, 'reason': reason,
+                'games_done': games_done, 'games_total': games_total, 'outcome': outcome, 'reason': reason,
                 'awaiting_ruling': bool(drow['awaiting_ruling']),
                 'has_issue': duel_id in blocked_duels, 'runs': duel_runs,
             }
@@ -498,9 +500,10 @@ def _evaluate_finals_bracket(connection, batch, roster, *, blocked_duels=None, s
                 current_stage = label
                 break
 
+    games_per_match = len(maps_cache or _finals_batch_maps(connection, batch_id)) * 2 or FINALS_FORMAL_GAMES
     return {
         'expected_matches': FINALS_TOTAL_MATCHES,
-        'expected_games': FINALS_TOTAL_MATCHES * FORMAL_GAMES,
+        'expected_games': FINALS_TOTAL_MATCHES * games_per_match,
         'finished_matches': finished_matches,
         'all_resolved': all_resolved,
         'current_stage': current_stage,

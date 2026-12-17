@@ -1,6 +1,7 @@
 """Shared transports, process lifecycles and evidence builders for Contest tests."""
 from base64 import b64encode
 from contextlib import ExitStack, closing, contextmanager, nullcontext
+from functools import lru_cache
 import hashlib
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
@@ -25,7 +26,7 @@ from zipfile import ZipFile
 from engine.maps import GameMap, generate
 from engine.protocol import dumps, json_object
 from judge.task import run_task
-from service.duels import insert_plan
+from service.duels import formal_map_count, insert_plan
 from service.server import handler_for
 from service.workbook import MIME, ROSTER_HEADERS, SHEET_XML, write_workbook
 
@@ -112,13 +113,19 @@ def case(identifier, description):
     return annotate
 
 
-def sealed_maps(stage):
-    """Supply three immutable map payloads with their published hashes."""
+@lru_cache(maxsize=None)
+def _cached_sealed_maps(stage):
+    count = formal_map_count(stage)
     maps = []
-    for seed in (42, 43, 44):
+    for seed in range(42, 42 + count):
         raw = dumps(generate(seed, stage)) + '\n'
         maps.append({'file': raw, 'sha256': hashlib.sha256(raw.encode('utf-8')).hexdigest()})
-    return maps
+    return tuple(maps)
+
+
+def sealed_maps(stage):
+    """Supply immutable map payloads with their published hashes for the stage."""
+    return [dict(item) for item in _cached_sealed_maps(stage)]
 
 
 def write_map_pools(path, *stages):

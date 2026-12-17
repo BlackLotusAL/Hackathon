@@ -19,10 +19,21 @@ from .workbook import fits_text_cell
 
 
 FORMAL_MAPS = 3
+FINALS_FORMAL_MAPS = 20
+STAGE_FORMAL_MAPS = {RULESET: FORMAL_MAPS, FINALS_RULESET: FINALS_FORMAL_MAPS}
 LADDER_GAMES = 2
 FORMAL_GAMES = FORMAL_MAPS * 2
+FINALS_FORMAL_GAMES = FINALS_FORMAL_MAPS * 2
 REPLAY_REVIEWS = ('effective', 'awaiting_ruling')
 BATCH_REPLAY_PAGE_SIZE = 25
+
+
+def formal_map_count(stage=RULESET):
+    return STAGE_FORMAL_MAPS.get(stage, FORMAL_MAPS)
+
+
+def formal_game_count(stage=RULESET):
+    return formal_map_count(stage) * 2
 
 
 def load_pools(path, *, active_stage=None):
@@ -32,8 +43,9 @@ def load_pools(path, *, active_stage=None):
     for stage, entries in pools.items():
         if stage not in RULESETS:
             raise ValueError('地图池配置包含未知赛段')
-        if not isinstance(entries, list) or len(entries) != FORMAL_MAPS:
-            raise ValueError('每个正式地图池必须包含三张地图')
+        expected = formal_map_count(stage)
+        if not isinstance(entries, list) or len(entries) != expected:
+            raise ValueError(f'{stage} 正式地图池必须包含 {expected} 张地图')
         if active_stage is not None and stage != active_stage:
             if any(not (path.parent / entry['file']).is_file() for entry in entries):
                 continue
@@ -347,9 +359,10 @@ def forfeit_result(sides, scheduled, defeated, runs):
             'games_lost': {team: scheduled if team in defeated else 0 for team in sides}, 'runs': runs}
 
 
-def settle(sides, ladder, games, *, build_failure=None, ruling=None):
+def settle(sides, ladder, games, *, build_failure=None, ruling=None, scheduled=None):
     """Return the result or keep the duel open while awaiting games or a ruling."""
-    scheduled = LADDER_GAMES if ladder else FORMAL_GAMES
+    if scheduled is None:
+        scheduled = LADDER_GAMES if ladder else FORMAL_GAMES
     # A manual duel between two copies of one team counts the two seats separately.
     by_seat = sides[0] == sides[1]
     competitors = (0, 1) if by_seat else sides
@@ -406,6 +419,10 @@ def settle_duel(connection, duel_id, *, ruling=None):
     """Settle against the current attempts in the same transaction as review."""
     duel = connection.execute('SELECT * FROM duels WHERE id = ?', (duel_id,)).fetchone()
     ladder = duel['kind'].endswith('-ladder')
+    scheduled = LADDER_GAMES if ladder else (
+        connection.execute('SELECT COUNT(*) FROM games WHERE duel = ?', (duel_id,)).fetchone()[0]
+        or formal_game_count(duel['kind'])
+    )
     effective, build_failure = [], None
     prior_effective = True
     for row in _reviewed_attempts(connection, duel_id):
@@ -417,9 +434,10 @@ def settle_duel(connection, duel_id, *, ruling=None):
             prior_effective = False
 
     submission = json.loads(duel['submission'])
-    result = settle(submission['sides'], ladder, effective, build_failure=build_failure, ruling=ruling)
+    result = settle(submission['sides'], ladder, effective, build_failure=build_failure, ruling=ruling,
+                    scheduled=scheduled)
     if result is None:
-        if len(effective) == (LADDER_GAMES if ladder else FORMAL_GAMES):
+        if len(effective) == scheduled:
             connection.execute('UPDATE duels SET awaiting_ruling = 1 WHERE id = ?', (duel_id,))
         return
     if ladder:

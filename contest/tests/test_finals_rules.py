@@ -505,7 +505,7 @@ class FinalsJudgeIntegrationTests(MatchFixture):
         manual = contest.duels.accept_manual({'sides': [TEAMS[0], 'bot002'], 'rules': 'finals'})
         self.assertEqual(contest.duels.show(manual['duel_id'], manual=True)['rules'], 'finals')
 
-    @case('L0-069', 'finals 赛程按决赛封存三图编排六局淘汰赛，且当前 contest.json 指向 finals-ladder')
+    @case('L0-069', 'finals 赛程按决赛封存 20 图编排 40 局淘汰赛，且当前 contest.json 指向 finals-ladder')
     def test_finals_formal_phase_and_default_config(self):
         db = self.root / 'finals-formal.sqlite'
         pools = {'finals': sealed_maps('finals')}
@@ -515,17 +515,17 @@ class FinalsJudgeIntegrationTests(MatchFixture):
         self.assertEqual(client.json('/contest/v1/duels', {'sides': [TEAMS[0], 'bot002']},
                                      method='POST', status=400)['code'], 'INVALID_DUEL')
         duel_id = client.json('/contest/v1/duels', {'sides': TEAMS}, method='POST', status=202)['duel_id']
-        requests = contest.runs.claim_submissions(10)
-        self.assertEqual(len(requests), 6)
+        requests = contest.runs.claim_submissions(50)
+        self.assertEqual(len(requests), 40)
         self.assertTrue(all(r['rules'] == 'finals' for r in requests))
-        # Pairs (0,1), (2,3), (4,5) share the 3 sealed finals maps with swapped seats
-        for i in (0, 2, 4):
+        # Each consecutive pair shares one of the 20 sealed finals maps with swapped seats
+        for i in range(0, 40, 2):
             self.assertEqual(requests[i]['config']['map'], requests[i + 1]['config']['map'])
             self.assertEqual(requests[i]['bots'][::-1], requests[i + 1]['bots'])
-        # Production config/contest.json is switched to finals-ladder and loads finals map pool
+        # Production config/contest.json is switched to finals-ladder and loads all 20 finals maps
         from pathlib import Path
         cfg_path = Path(__file__).resolve().parents[1] / 'config' / 'contest.json'
         settings = Settings.load(cfg_path)
         self.assertEqual(settings.phase, 'finals-ladder')
         loaded_pools = load_pools(settings.maps, active_stage='finals')
-        self.assertEqual(len(loaded_pools['finals']), 3)
+        self.assertEqual(len(loaded_pools['finals']), 20)

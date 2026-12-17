@@ -16,15 +16,83 @@
   "finals": [
     {
       "file": "../maps/finals/F01.json",
-      "sha256": "31033704eb3cec77415fdddf6b3b44ba4d41d23b52c9ad76b72cec265c91c421"
+      "sha256": "9630047fc03019d356563bc46cc7f46f46a195bd53ea1b97291dacbd3aac9a9f"
     },
     {
       "file": "../maps/finals/F02.json",
-      "sha256": "396f686060abf253e81a17f8041bdb3f6ea38d50d3846205a16af7ccfbfd0f8e"
+      "sha256": "745c7dd64da96e189093a3a13e88003475f260bc5833ded7fffa1cd3869a0122"
     },
     {
       "file": "../maps/finals/F03.json",
-      "sha256": "e2ee1799bf4a75009d262eddb06f43f16500faf8cfc722e8d9d58efd8a0c0c30"
+      "sha256": "a827c6fedf1afdfeeee444f11556d265ca7644f4e43374793bc8e2416f1bef09"
+    },
+    {
+      "file": "../maps/finals/F04.json",
+      "sha256": "ef9719293f7a55e7af9d8f79339177d04910847e831832b630a6d6aa206f236c"
+    },
+    {
+      "file": "../maps/finals/F05.json",
+      "sha256": "05994b82bc64c187ffe5fd54029e15d5ad660acfe81a5815b4e6a4fe168edd21"
+    },
+    {
+      "file": "../maps/finals/F06.json",
+      "sha256": "f6a703e1e30f28c1a8130dee51408e02763ecf8aee035d39293331313cedf281"
+    },
+    {
+      "file": "../maps/finals/F07.json",
+      "sha256": "ec576d7e1f69117b4bc3a7a456d29fc94f2f4a125699cd2342238a4e346ff181"
+    },
+    {
+      "file": "../maps/finals/F08.json",
+      "sha256": "8241b56b9b678f60d48bb2912511e227608192acf0a6b916dd9cf5b5dc6657b6"
+    },
+    {
+      "file": "../maps/finals/F09.json",
+      "sha256": "0d79161cf1bd6105f312c5fac528a47120aaefe60b37e98ecedce3ff5d5e881c"
+    },
+    {
+      "file": "../maps/finals/F10.json",
+      "sha256": "1ed02e451c67184c1a964ed7ff909e8eeb8c63de173efd99680ea0a6ddf9b443"
+    },
+    {
+      "file": "../maps/finals/F11.json",
+      "sha256": "8af1b19a7cb0b3c6eac8e5db9b034a95bccba54d05721d3549be8cbce5c4b915"
+    },
+    {
+      "file": "../maps/finals/F12.json",
+      "sha256": "d97045a1972b23590f49ffb62ea2b3a2b347e1d0c1232dc552b2f49c80f78217"
+    },
+    {
+      "file": "../maps/finals/F13.json",
+      "sha256": "88d3bb348b39be628adf4edbc9c73d2adfa675814d732d51daf377131bcb489c"
+    },
+    {
+      "file": "../maps/finals/F14.json",
+      "sha256": "23706f15349881850c85cbf42591b88bd984d6e2ad885288e43c6f5691d60051"
+    },
+    {
+      "file": "../maps/finals/F15.json",
+      "sha256": "8a928332ec3105d9e4131ff8f895656d58ae1ceb5b5a095c73333e9c55db53e4"
+    },
+    {
+      "file": "../maps/finals/F16.json",
+      "sha256": "d3d472b36529460ebf5273190cb5574e638598870d0bee1824841283bcd323ad"
+    },
+    {
+      "file": "../maps/finals/F17.json",
+      "sha256": "711b94b6a4a65d74abf531d7c9a780d392c0dc997fb11ddc36eb4ce8ce199d3a"
+    },
+    {
+      "file": "../maps/finals/F18.json",
+      "sha256": "8f975ec0fbdd4b31b57ebc61b516424b1e3830158d6fbc5c9768623d8f6f9f8a"
+    },
+    {
+      "file": "../maps/finals/F19.json",
+      "sha256": "dcea2ed3ba717f8e9583d922cffe65268c3b863c223d8a4eb44b559716da604d"
+    },
+    {
+      "file": "../maps/finals/F20.json",
+      "sha256": "a703f15cd6a30e0a5a6161e68c8803d7cdf5c5dd7177b66551c5c5f28451f3fc"
     }
   ]
 }

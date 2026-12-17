@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>决赛地图库 · 黑客马拉松编程对抗赛 2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315171a'/%3E%3Crect x='4' y='4' width='10' height='10' fill='%232459e0'/%3E%3Crect x='18' y='18' width='10' height='10' fill='%23d6402f'/%3E%3Crect x='18' y='4' width='10' height='10' fill='%23f2c200'/%3E%3C/svg%3E">
+<meta name="description" content="黑客马拉松编程对抗赛 2026 决赛阶段精选 20 张比赛地图全景展示（F01–F20），逐一解析设计风格、场景特点、差异化晶核点布局与核心考察点。">
+<style>
+/* 与《门户网站.html》同一套视觉语言：瑞士网格、黑色粗线分隔、方形像素、黄色强调、蓝/红双方、紫色加速区 */
+:root {
+  --bg: #f2f3f0;
+  --surface: #ffffff;
+  --ink: #15171a;
+  --muted: #5d636b;
+  --line: #d5d8d3;
+  --cell: #e7e9e4;
+  --defect: #2a2d31;
+  --key: #e5a50a;
+  --accent: #f2c200;
+  --t0: #2459e0;
+  --t1: #d6402f;
+  --warn: #b4232c;
+  --order: #0e8a5f;
+  --boost: #7c3aed;
+  --display: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --body: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --head: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121416; --surface: #1b1e21; --ink: #eceeea; --muted: #a0a6ad; --line: #33383d; --cell: #24282c;
+    --defect: #8a9097; --key: #f0b52a; --accent: #f2c200; --t0: #5b8cff; --t1: #ff6b5a; --warn: #ff7a7f; --order: #3ccf98; --boost: #b28cff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121416; --surface: #1b1e21; --ink: #eceeea; --muted: #a0a6ad; --line: #33383d; --cell: #24282c;
+  --defect: #8a9097; --key: #f0b52a; --accent: #f2c200; --t0: #5b8cff; --t1: #ff6b5a; --warn: #ff7a7f; --order: #3ccf98; --boost: #b28cff;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p { margin: 0; }
+h2, h3 { text-wrap: balance; }
+.wrap { max-width: 1220px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: .9em; background: var(--cell); padding: 1px 5px; }
+
+/* ---------- 顶栏 ---------- */
+.top { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 3px solid var(--ink); }
+.top .wrap { height: var(--head); display: flex; align-items: center; gap: 16px; }
+.brand { font-family: var(--display); font-weight: 900; font-size: 18px; color: var(--ink); text-decoration: none; white-space: nowrap; background: none; border: 0; padding: 0; cursor: pointer; }
+.brand .dot, h1 .dot { display: inline-block; width: .32em; height: .32em; background: var(--accent); margin-left: .12em; vertical-align: .12em; }
+.tabs { position: relative; display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--ink); margin-left: auto; background: var(--surface); }
+.tabs a { position: relative; z-index: 1; font: inherit; font-size: 14px; font-weight: 500; padding: 7px 16px; border-right: 1px solid var(--line); color: var(--ink); text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }
+.tabs a:last-child { border-right: 0; }
+.tabs a:hover, .tabs a.active { background: var(--ink); color: var(--bg); font-weight: 700; }
+.theme-btn { flex: none; font: inherit; font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 7px 12px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.theme-btn:hover { background: var(--accent); border-color: var(--accent); color: #15171a; }
+
+@media (max-width: 820px) {
+  .top .wrap { flex-wrap: wrap; height: auto; padding-block: 10px; gap: 10px; }
+  .tabs { order: 3; flex: 1 1 100%; margin-left: 0; }
+  .tabs a { flex: 1 0 auto; text-align: center; padding: 7px 10px; font-size: 13px; }
+  .theme-btn { margin-left: auto; }
+}
+
+/* ---------- 通用区块标题与按钮 ---------- */
+section.block { padding-block: 44px 12px; scroll-margin-top: calc(var(--head) + 12px); }
+.sec-title { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.sec-title .k { flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-family: var(--mono); font-size: 13px; font-weight: 600; line-height: 1; background: var(--ink); color: var(--bg); }
+.sec-title h2 { font-size: 22px; font-weight: 800; line-height: 28px; }
+.sec-title .sec-note { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 700; padding: 9px 16px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; transition: background .2s, color .2s; }
+.btn.pri { background: var(--ink); color: var(--bg); }
+.btn:hover:not(:disabled) { background: var(--accent); color: #15171a; border-color: var(--accent); }
+.btn.sm { padding: 5px 11px; font-size: 13px; }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.pill { display: inline-block; font-size: 11px; font-family: var(--mono); font-weight: 600; padding: 1px 7px; border: 1px solid currentColor; white-space: nowrap; line-height: 1.6; }
+.pill.accent { background: var(--accent); border-color: var(--ink); color: #15171a; }
+.pill.ok { color: var(--order); }
+.pill.cat { border-color: var(--line); color: var(--muted); background: var(--bg); }
+
+/* ---------- 首屏 Hero ---------- */
+.hero-band { background: var(--surface); border-bottom: 1px solid var(--ink); padding-block: 42px 36px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.eyebrow { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.hero-band h1 { font-family: var(--display); font-weight: 900; font-size: clamp(34px, 5.2vw, 58px); line-height: 1.08; letter-spacing: -.02em; }
+.hero-band .lede { margin-top: 14px; font-size: 16px; color: var(--muted); max-width: 52ch; line-height: 1.7; }
+.hero-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-mosaic { border: 1px solid var(--ink); background: var(--bg); padding: 10px; display: grid; gap: 8px; }
+.mosaic-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mosaic-tile { border: 1px solid var(--line); background: var(--surface); padding: 4px; cursor: pointer; transition: border-color .15s; text-align: left; }
+.mosaic-tile:hover { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
+.mosaic-tile canvas { width: 100%; aspect-ratio: 1; display: block; }
+.mosaic-tile span { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 3px; }
+.mosaic-cap { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+@media (max-width: 920px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- 四栏统计条（同门户 .stats） ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--ink); background: var(--bg); }
+.stats > div { padding: 20px 18px; border-right: 1px solid var(--line); min-width: 0; }
+.stats > div:first-child { padding-left: 0; }
+.stats > div:last-child { border-right: 0; }
+.stats b { display: block; font-family: var(--mono); font-weight: 700; font-size: clamp(24px, 3vw, 36px); line-height: 1.1; }
+.stats span { font-size: 13px; color: var(--muted); display: block; margin-top: 4px; }
+@media (max-width: 720px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > div:nth-child(2) { border-right: 0; }
+  .stats > div:nth-child(3) { padding-left: 0; }
+  .stats > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+
+/* ---------- 维度覆盖与图例 ---------- */
+.cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.cat-card { position: relative; background: var(--surface); border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 15px 16px; display: grid; gap: 6px; align-content: start; cursor: pointer; text-align: left; font: inherit; color: var(--ink); overflow: hidden; }
+.cat-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+.cat-card:hover::after, .cat-card.active::after { transform: none; }
+.cat-card .top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cat-card b { font-size: 16px; }
+.cat-card .cnt { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.cat-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.cat-card .ids { font-family: var(--mono); font-size: 11px; color: var(--ink); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 4px; }
+.cat-card .ids em { font-style: normal; background: var(--cell); padding: 0 5px; }
+@media (max-width: 860px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .cat-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* 分布散点图面板 */
+.dist-box { margin-top: 18px; border: 1px solid var(--ink); background: var(--surface); padding: 16px 18px; display: grid; gap: 12px; }
+.dist-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dist-head h3 { font-size: 16px; font-weight: 700; }
+.dist-head span { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.dist-canvas-wrap { position: relative; width: 100%; }
+canvas#scatter { width: 100%; height: 240px; display: block; cursor: crosshair; }
+
+/* 图例条 */
+.legend-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px 16px; border: 1px solid var(--ink); background: var(--surface); font-size: 13px; color: var(--muted); align-items: center; }
+.legend-bar .lg-item { display: inline-flex; align-items: center; gap: 7px; }
+.lg-sw { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--line); font-family: var(--mono); font-size: 10px; font-weight: 700; flex: none; }
+
+/* ---------- 工具栏与筛选 ---------- */
+.filter-panel { border: 1px solid var(--ink); background: var(--surface); padding: 14px 16px; display: grid; gap: 12px; margin-bottom: 20px; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.filter-input { font: inherit; font-size: 14px; padding: 6px 11px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); min-width: 210px; flex: 1 1 220px; max-width: 340px; }
+.filter-select { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); }
+.cat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--ink); color: #15171a; font-weight: 700; }
+.filter-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: auto; }
+
+/* ---------- 逐图精览卡片墙 ---------- */
+.map-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 980px) { .map-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.map-card { position: relative; border: 1px solid var(--ink); background: var(--surface); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+.map-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); pointer-events: none; }
+.map-card:hover::after { transform: none; }
+
+.mc-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--ink); background: var(--bg); flex-wrap: wrap; }
+.mc-id { font-family: var(--mono); font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.mc-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.mc-title h3 { font-size: 18px; font-weight: 900; line-height: 1.2; }
+.mc-title .en { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.mc-head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* 难度条（同门户 .bots .lv） */
+.lv { display: inline-flex; gap: 3px; align-items: center; }
+.lv i { width: 12px; height: 7px; background: var(--cell); border: 1px solid var(--line); display: block; }
+.lv i.on { background: var(--ink); border-color: var(--ink); }
+.lv i.on.hi { background: var(--warn); border-color: var(--warn); }
+
+.mc-body { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 16px; padding: 16px; align-items: start; }
+@media (max-width: 640px) { .mc-body { grid-template-columns: minmax(0, 1fr); } }
+
+.mc-visual { display: grid; gap: 8px; }
+.mc-canvas-wrap { position: relative; border: 1px solid var(--ink); background: var(--surface); padding: 5px; cursor: pointer; }
+.mc-canvas-wrap canvas { width: 100%; aspect-ratio: 1; display: block; }
+.mc-canvas-wrap .zoom-hint { position: absolute; right: 8px; bottom: 8px; background: var(--ink); color: var(--bg); font-family: var(--mono); font-size: 10px; padding: 2px 6px; opacity: .86; pointer-events: none; }
+.mc-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.mc-tags span { font-size: 11px; font-family: var(--mono); padding: 1px 6px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); }
+
+.mc-info { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.mc-style-line { font-size: 12px; font-family: var(--mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.mc-style-line b { color: var(--ink); }
+.mc-summary { font-size: 14px; color: var(--ink); line-height: 1.6; }
+.mc-features { margin: 0; padding-left: 1.15em; display: grid; gap: 4px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+.mc-features li::marker { color: var(--ink); }
+.mc-intent { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--bg); padding: 8px 10px; font-size: 13px; line-height: 1.55; }
+.mc-intent strong { display: block; font-size: 11px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+
+.mc-foot { display: grid; grid-template-columns: 1.15fr .75fr .75fr .95fr 1.05fr auto; border-top: 1px solid var(--line); background: var(--bg); align-items: center; }
+.mc-stat { padding: 7px 8px; border-right: 1px solid var(--line); min-width: 0; overflow: hidden; }
+.mc-stat span { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-stat b { display: block; font-family: var(--mono); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-foot-act { padding: 6px 8px; }
+@media (max-width: 640px) {
+  .mc-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mc-stat { border-bottom: 1px solid var(--line); }
+  .mc-foot-act { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+}
+
+/* ---------- 对比表格（同门户 .tbl） ---------- */
+.tbl-wrap { border: 1px solid var(--ink); background: var(--surface); overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); padding: 10px 11px; border-bottom: 1px solid var(--ink); white-space: nowrap; background: var(--bg); }
+.tbl td { padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl tbody tr { cursor: pointer; }
+.tbl tbody tr:hover { background: var(--cell); }
+.tbl .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl .sub { display: block; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.tbl .intent-col { max-width: 280px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+/* ---------- 规则约束卡片 ---------- */
+.rule-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.rule-card { background: var(--surface); border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 16px; display: grid; gap: 6px; align-content: start; }
+.rule-card .rk { font-family: var(--mono); font-size: 12px; color: var(--order); font-weight: 700; }
+.rule-card b { font-size: 15px; }
+.rule-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+@media (max-width: 900px) { .rule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .rule-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- 交互式地图检视弹窗 ---------- */
+.modal { position: fixed; inset: 0; z-index: 60; background: rgba(15, 17, 20, .68); display: grid; place-items: center; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal-box { width: min(100%, 1040px); max-height: calc(100vh - 32px); overflow-y: auto; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); display: grid; }
+.modal-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 2px solid var(--ink); background: var(--bg); flex-wrap: wrap; }
+.modal-head h3 { font-size: 20px; font-weight: 900; }
+.modal-nav { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.modal-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr); gap: 20px; padding: 18px; align-items: start; }
+@media (max-width: 860px) { .modal-body { grid-template-columns: minmax(0, 1fr); } }
+.inspector-board { display: grid; gap: 10px; }
+.inspector-canvas-box { border: 1px solid var(--ink); background: var(--surface); padding: 6px; display: grid; place-items: center; }
+canvas#modal-cv { width: min(100%, calc(100vh - 235px)); max-width: 540px; aspect-ratio: 1; display: block; cursor: crosshair; }
+.layer-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.layer-bar button { font: inherit; font-size: 12px; padding: 5px 10px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); cursor: pointer; }
+.layer-bar button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 700; }
+.probe-bar { border: 1px solid var(--line); background: var(--bg); padding: 8px 12px; font-family: var(--mono); font-size: 12px; color: var(--ink); min-height: 40px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.probe-bar span { color: var(--muted); }
+.modal-side { display: grid; gap: 14px; align-content: start; }
+.check-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.detail-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.detail-kv > div { padding: 8px 10px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: var(--bg); }
+.detail-kv span { display: block; font-size: 11px; color: var(--muted); }
+.detail-kv b { font-family: var(--mono); font-size: 14px; }
+
+footer { border-top: 3px solid var(--ink); margin-top: 56px; }
+footer .wrap { padding-block: 16px 28px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+.empty-state { border: 1px dashed var(--ink); background: var(--surface); padding: 36px 20px; text-align: center; color: var(--muted); grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#overview">黑客马拉松编程对抗赛 2026<span class="dot" aria-hidden="true"></span></a>
+    <nav class="tabs" aria-label="页面导航">
+      <a href="#overview" class="active">总览与覆盖</a>
+      <a href="#gallery">20 图逐一解析</a>
+      <a href="#matrix">参数对比矩阵</a>
+      <a href="#rules">决赛约束校验</a>
+    </nav>
+    <button class="theme-btn" id="theme-toggle" type="button" aria-label="切换浅色或深色主题">浅色 / 深色</button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 首屏与总览 ================= -->
+  <div class="hero-band" id="overview">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="pill accent">FINALS MAP POOL · 20 MAPS</span>
+            <span>41×41 掩模基板 · 180° 旋转对称 · 差异化三核轮换</span>
+          </div>
+          <h1>决赛地图全景库<span class="dot" aria-hidden="true"></span></h1>
+          <p class="lede">
+            按<strong>八大核心场景维度</strong>由浅入深编排 20 张决赛比赛地图（<code>F01</code>–<code>F20</code>），覆盖开阔与资源经济、近身对抗、高速机动、结构与手性、咽喉陷阱、极限迷宫、晶核专项及泛化压轴。
+            全库三核间距梯度覆盖 12–64 步，全面验证算法在不同地形拓扑与博弈节奏下的性能、适应性与泛化能力。
+          </p>
+          <div class="hero-actions">
+            <a class="btn pri" href="#gallery">浏览全部 20 张地图</a>
+            <a class="btn" href="#matrix">查看参数矩阵</a>
+            <a class="btn" href="#rules">决赛约束校验</a>
+          </div>
+        </div>
+        <div class="hero-mosaic">
+          <div class="mosaic-grid" id="hero-mosaic"></div>
+          <div class="mosaic-cap">
+            <span>八大场景代表缩略预览 · 点击直接交互分析</span>
+            <span>F01–F20 按场景统一编排</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats" id="kpi-stats"></div>
+
+    <!-- 01 场景覆盖矩阵 -->
+    <section class="block" aria-labelledby="h-coverage">
+      <div class="sec-title">
+        <span class="k">01</span>
+        <h2 id="h-coverage">八大场景分类编排与泛化覆盖（F01 → F20）</h2>
+        <span class="sec-note">点击任意场景组直接筛选对应地图</span>
+      </div>
+      <div class="cat-grid" id="cat-grid"></div>
+
+      <div class="dist-box">
+        <div class="dist-head">
+          <h3>全库 20 图难度与地形复杂度分布（横轴：缺陷占比 % · 纵轴：关键图形区格数 · 圆面积：加速区覆盖格数）</h3>
+          <span id="scatter-tip">悬停数据点查看地图指标，点击打开交互检视</span>
+        </div>
+        <div class="dist-canvas-wrap">
+          <canvas id="scatter" aria-label="20 张决赛地图参数分布散点图"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 逐图精览 -->
+    <section class="block" id="gallery" aria-labelledby="h-gallery">
+      <div class="sec-title">
+        <span class="k">02</span>
+        <h2 id="h-gallery">各地图设计风格、场景特点与主要考察点</h2>
+        <span class="sec-note">全部 20 张地图均实时高精渲染，支持点击放大与 BFS 路径分析</span>
+      </div>
+
+      <div class="legend-bar" style="margin-bottom:14px;">
+        <strong style="color:var(--ink);font-size:13px;">基板图例：</strong>
+        <span class="lg-item"><i class="lg-sw" style="background:var(--cell);"></i>空白格 (1分)</span>
+        <span class="lg-item"><i class="lg-sw" style="background:var(--defect);"></i>基板缺陷 (不可进入)</span>
+        <span class="lg-item"><i class="lg-sw" style="background:var(--key);color:#15171a;">*</i>关键图形区 (3分)</span>
+        <span class="lg-item"><i class="lg-sw" style="background:color-mix(in srgb,var(--boost) 18%,var(--surface));border:2px solid var(--boost);"></i>加速区 (2格步数)</span>
+        <span class="lg-item"><i class="lg-sw" style="background:var(--accent);border-color:var(--ink);color:#15171a;">A</i>超频晶核刷新点 (A/B/C)</span>
+        <span class="lg-item"><i class="lg-sw" style="background:color-mix(in srgb,var(--t0) 24%,var(--surface));border:2px solid var(--t0);"></i>0号方校准区 (蓝)</span>
+        <span class="lg-item"><i class="lg-sw" style="background:color-mix(in srgb,var(--t1) 24%,var(--surface));border:2px solid var(--t1);"></i>1号方校准区 (红)</span>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-row">
+          <input class="filter-input" id="search-input" type="search" placeholder="搜索编号、名称、标签或考察点…" aria-label="搜索地图">
+          <select class="filter-select" id="diff-select" aria-label="按难度筛选">
+            <option value="all">全部难度</option>
+            <option value="5">★★★★★ 极限难度 (5)</option>
+            <option value="4">★★★★ 高阶难度 (4)</option>
+            <option value="3">★★★ 中等难度 (3)</option>
+            <option value="2">★★ 基准开阔 (2)</option>
+          </select>
+          <select class="filter-select" id="sort-select" aria-label="排序方式">
+            <option value="id">按编号排序 (F01 → F20)</option>
+            <option value="core-desc">按晶核跨距降序 (最远优先)</option>
+            <option value="diff-desc">按难度降序</option>
+            <option value="defects-desc">按缺陷占比降序</option>
+            <option value="keys-desc">按关键图形区降序</option>
+            <option value="boost-desc">按加速区覆盖降序</option>
+            <option value="path-asc">按出生距升序（近战优先）</option>
+            <option value="detour-desc">按非曼哈顿绕行增量降序</option>
+          </select>
+          <span class="filter-meta" id="filter-count">显示 20 / 20 张</span>
+        </div>
+        <div class="cat-chips" id="cat-chips" role="group" aria-label="按场景维度筛选"></div>
+      </div>
+
+      <div class="map-grid" id="map-grid"></div>
+    </section>
+
+    <!-- 03 参数对比矩阵 -->
+    <section class="block" id="matrix" aria-labelledby="h-matrix">
+      <div class="sec-title">
+        <span class="k">03</span>
+        <h2 id="h-matrix">全库 20 张决赛地图定量参数对比表</h2>
+        <span class="sec-note">点击任意行即刻打开该图交互分析器</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>编号 / 地图名称</th>
+              <th>场景维度</th>
+              <th>难度</th>
+              <th>出生点与路程</th>
+              <th class="num">缺陷格 (占比)</th>
+              <th class="num">关键格 (*)</th>
+              <th class="num">加速格</th>
+              <th>晶核间距 (AB/AC/BC)</th>
+              <th>晶核等距步数</th>
+              <th>核心考察点</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 04 规则约束说明 -->
+    <section class="block" id="rules" aria-labelledby="h-rules">
+      <div class="sec-title">
+        <span class="k">04</span>
+        <h2 id="h-rules">《决赛赛题规则》§3.2 地图硬约束与引擎校验</h2>
+        <span class="sec-note">20 / 20 地图全部通过 engine.maps.validate() 与 600 回合实战推演</span>
+      </div>
+      <div class="rule-grid">
+        <div class="rule-card">
+          <span class="rk">PASS · 20/20</span>
+          <b>180° 中心旋转对称</b>
+          <p>空白格、缺陷格、关键图形区与双方 3×3 校准区均严格绕基板中心 <code>(20, 20)</code> 旋转 180° 对称；且决赛规则要求 <strong>3 个加速区覆盖格的并集</strong>同样满足 180° 对称。</p>
+        </div>
+        <div class="rule-card">
+          <span class="rk">PASS · 20/20</span>
+          <b>全图非缺陷格连通</b>
+          <p>全部非缺陷格按四邻域完全连通，无任何孤立死角或不可达空腔；所有复杂迷宫、蛇道、跨坝隧道与孤立针眼星云均经过严格 BFS 连通性校验。</p>
+        </div>
+        <div class="rule-card">
+          <span class="rk">PASS · 20/20</span>
+          <b>9×9 出生保护区</b>
+          <p>以任一出生点为中心的 9×9 范围内完全可通行（零缺陷）且不设晶核标记点，内部 3×3 校准区严格为空白格且互不重叠。</p>
+        </div>
+        <div class="rule-card">
+          <span class="rk">PASS · 20/20</span>
+          <b>三点等距与差异化跨距</b>
+          <p>3 个超频晶核轮换标记点互不重合，到双方出生点的 BFS 最短路程严格相等且 ≤ <code>dmin + 2</code>；全库三核最大跨距覆盖 <code>12</code> 至 <code>64</code> 步，拒绝布局雷同。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>黑客马拉松编程对抗赛 2026 · 决赛地图库（<code>contest/maps/finals/F01.json</code> – <code>F20.json</code>）</span>
+    <span class="mono">41×41 Substrate · 600 Turns · Overclock Core &amp; Dynamic Bounty</span>
+  </div>
+</footer>
+
+<!-- ================= 交互式地图放大检视弹窗 ================= -->
+<div class="modal" id="inspector-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="mono" id="modal-id" style="font-size:18px;font-weight:800;"></span>
+      <h3 id="modal-title"></h3>
+      <span class="mono" id="modal-en" style="font-size:13px;color:var(--muted);"></span>
+      <span class="pill cat" id="modal-cat"></span>
+      <div class="modal-nav">
+        <button class="btn sm" type="button" id="modal-prev" title="上一张 (←)">← 上一张</button>
+        <button class="btn sm" type="button" id="modal-next" title="下一张 (→)">下一张 →</button>
+        <button class="btn sm pri" type="button" id="modal-close" title="关闭 (Esc)">关闭 ✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="inspector-board">
+        <div class="layer-bar" role="group" aria-label="叠加图层切换" id="layer-bar">
+          <button type="button" data-layer="standard" aria-pressed="true">标准基板</button>
+          <button type="button" data-layer="equidistant" aria-pressed="false">等距脊线 (d₀=d₁)</button>
+          <button type="button" data-layer="bfs" aria-pressed="false">BFS 最短路热力</button>
+          <button type="button" data-layer="guard" aria-pressed="false">9×9 保护区 &amp; 对称轴</button>
+        </div>
+        <div class="inspector-canvas-box">
+          <canvas id="modal-cv" width="660" height="660"></canvas>
+        </div>
+        <div class="probe-bar" id="probe-bar">
+          <span>移动鼠标至基板任意格子，实时查看坐标、地形面值、加速归属、双方 BFS 步距及旋转对称点。</span>
+        </div>
+      </div>
+      <div class="modal-side">
+        <div class="check-badges" id="modal-checks"></div>
+        <div class="detail-kv" id="modal-kv"></div>
+        <div>
+          <h4 style="font-size:13px;font-family:var(--mono);color:var(--muted);margin-bottom:4px;">设计风格概览</h4>
+          <p id="modal-summary" style="font-size:14px;line-height:1.65;"></p>
+        </div>
+        <div>
+          <h4 style="font-size:13px;font-family:var(--mono);color:var(--muted);margin-bottom:6px;">场景特点拆解</h4>
+          <ul class="mc-features" id="modal-features"></ul>
+        </div>
+        <div class="mc-intent">
+          <strong>主要考察目标 · ALGORITHM BENCHMARK</strong>
+          <span id="modal-intent"></span>
+        </div>
+        <div class="mc-tags" id="modal-tags"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="maps-data" type="application/json">[{"id":"F01","name":"零缺陷晶圆","en":"Zero-Defect Wafer","difficulty":2,"category":"开阔与资源经济","style":"零缺陷纯白基板 + 偏角极简台","spawnType":"中远对角","coreStyle":"偏轴宽翼开阔阵","calib":[[9,31],[31,9]],"terrain":[".........................................",".........................................",".........................................",".........................................","....***............***............***....","....**..............*..............**....","....*...............................*....",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................","....................*....................","....................*....................","....................*....................","....*..............***..............*....","....**..........*********..........**....","....*..............***..............*....","....................*....................","....................*....................","....................*....................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................","....*...............................*....","....**..............*..............**....","....***............***............***....",".........................................",".........................................",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[19,19],[20,19],[21,19],[19,20],[20,20],[21,20],[19,21],[20,21],[21,21]]},{"marker":[7,9],"cells":[[6,8],[7,8],[8,8],[6,9],[7,9],[8,9],[6,10],[7,10],[8,10]]},{"marker":[33,31],"cells":[[32,30],[33,30],[34,30],[32,31],[33,31],[34,31],[32,32],[33,32],[34,32]]}],"summary":"全图零缺陷的极简开阔基板，没有任何障碍物掩护，三处晶核点呈偏斜超宽距（24/24/48 步）排布于无遮挡大野。","features":["41×41 基板保持 0 缺陷格，彻底剥离地形掩体，每一寸扩张与拦截都暴露在全图视野下","61 格关键图形呈中心精密准星与四隅弧形金环分布，迫使选手在中央快攻与外翼大圈之间取舍","三处极简 3×3 加速台（27 格）打破 45° 直线对称，偏斜拉开至 [20,20]、[7,9]、[33,31]（两端跨距 48 步），放大持核长途机动优势"],"intent":"纯粹的宏观扩张效率与无掩体博弈：在取消露边扣分后考验大面积最优闭合、偏角长距转场抢核与逆风 80 分赏金防线。","tags":["零障碍","宏观运营","宽距偏角核"],"stats":{"defects":0,"defectPct":0.0,"keys":61,"totalValue":1803,"calibPath":44,"boostCells":27,"boostPct":1.6,"markerDists":[22,24,24],"corePairDists":[24,24,48],"coreSpan":48,"nearestEq":22,"manhattan":44,"detour":0,"centerBlocked":false}},{"id":"F02","name":"荒漠孤核","en":"Barren Scarcity","difficulty":3,"category":"开阔与资源经济","style":"极致贫瘠荒漠（仅 9 关键格 / 15 加速格）","spawnType":"中距对角","coreStyle":"荒漠偏斜微点阵","calib":[[12,28],[28,12]],"terrain":[".........................................",".........................................",".........................................",".........................................",".........................................","..........................############...",".........................................","....#######..............................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................","..............######.....................","....................####.................",".........................................",".........................................","...######................................","...................***...................","...................***...................","...................***...................","................................######...",".........................................",".........................................",".................####....................",".....................######..............",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................","..............................#######....",".........................................","...############..........................",".........................................",".........................................",".........................................",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,19],[19,20],[20,20],[21,20],[20,21]]},{"marker":[10,12],"cells":[[10,11],[9,12],[10,12],[11,12],[10,13]]},{"marker":[30,28],"cells":[[30,27],[29,28],[30,28],[31,28],[30,29]]}],"summary":"资源极度匮乏的荒漠基板：全场仅存中央 9 格关键图形与三处 5 格微型加速点，偏斜拉开至 18/18/36 步，回归硬实力比拼。","features":["关键图形极度稀缺（全图仅中央 3×3 共 9 格，额外价值仅 18 分），杜绝依赖高分矿点“一波流”的投机打法","三处极限 5 格十字加速点（合计仅 15 格）偏斜设于 [20,20]、[10,12]、[30,28]（跨距 36 步），常态 1 步龟速使 50 回合持核特权价值倍增","稀疏的风蚀横条沙丘（70 格）轻微切割视野，胜负高度依赖扎实的基础圈地效率与精准的 80 分逆风截断赏金"],"intent":"极致贫瘠环境下的基本功检验：在没有高价值矿区与大面积加速带辅助时，检验纯圈地吞吐与长途 1 步转场抢核规划。","tags":["资源极稀缺","极简加速","纯基本功"],"stats":{"defects":70,"defectPct":4.2,"keys":9,"totalValue":1629,"calibPath":32,"boostCells":15,"boostPct":0.9,"markerDists":[16,18,18],"corePairDists":[18,18,36],"coreSpan":36,"nearestEq":16,"manhattan":32,"detour":0,"centerBlocked":false}},{"id":"F03","name":"边疆金环","en":"Rim Goldmine","difficulty":3,"category":"开阔与资源经济","style":"价值完全倒置 + 四周边疆金环","spawnType":"中近对角","coreStyle":"堤门中距放射阵","calib":[[13,27],[27,13]],"terrain":[".........................................",".**.**.**.**.**.**.**.**.**.**.**.**.***.",".**...*...*...*...*...*...*...*...*...**.",".......................................*.",".*..##..####..####..####..####..####.....",".*..#...............................#..*.","..*.................................#.**.",".*..................................#....",".*..#...............................#..*.","....#..................................*.",".**.#.................................*..",".*..#...............................#..*.","....................................#..*.",".*..................................#....",".**.#...............................#.**.","....#..........##......................*.",".*..#..........#.........................",".*..#...............................#..*.","..*.................................#.**.",".*..................................#....",".*..#...............................#..*.","....#..................................*.",".**.#.................................*..",".*..#...............................#..*.",".........................#..........#..*.",".*......................##..........#....",".**.#...............................#.**.","....#..................................*.",".*..#....................................",".*..#...............................#..*.","..*.................................#.**.",".*..................................#....",".*..#...............................#..*.","....#..................................*.",".**.#.................................*..",".*..#...............................#..*.",".....####..####..####..####..####..##..*.",".*.......................................",".**...*...*...*...*...*...*...*...*...**.",".***.**.**.**.**.**.**.**.**.**.**.**.**.","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,16],[20,17],[20,18],[19,19],[20,19],[21,19],[16,20],[17,20],[18,20],[19,20],[20,20],[21,20],[22,20],[23,20],[24,20],[19,21],[20,21],[21,21],[20,22],[20,23],[20,24]]},{"marker":[12,12],"cells":[[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],[12,6],[6,7],[12,7],[6,8],[12,8],[6,9],[12,9],[6,10],[12,10],[6,11],[12,11],[6,12],[7,12],[8,12],[9,12],[10,12],[11,12],[12,12],[13,12],[14,12],[12,13],[12,14]]},{"marker":[28,28],"cells":[[28,26],[28,27],[26,28],[27,28],[28,28],[29,28],[30,28],[31,28],[32,28],[33,28],[34,28],[28,29],[34,29],[28,30],[34,30],[28,31],[34,31],[28,32],[34,32],[28,33],[34,33],[28,34],[29,34],[30,34],[31,34],[32,34],[33,34],[34,34]]}],"summary":"价值完全倒置的边缘富矿图：中央是空旷低分的快速通道，全部 140 格关键图形沿四周边框排布于防波堤外侧。","features":["中央腹地零关键格、视野通透，而四周距边界 1~2 格处铺满连续黄金矿带（共 140 格关键图形，独占全部高值格）","环状多孔防波堤隔开内场与外缘矿道，长距离沿边采矿必然拖出 20+ 格长轮廓，极易成为对手逆风 80 分赏金猎物","三组放射状高速引道（77 格）外推至 [20,20]、[12,12]、[28,28]（跨距 32 步），直抵边疆防波堤门户"],"intent":"经济估值与风险权衡：测试算法是否会盲目死守中心，或因贪恋边疆高分而忽视长轮廓断线送赏金的致命风险。","tags":["价值倒置","边疆富矿","长线风险"],"stats":{"defects":92,"defectPct":5.5,"keys":140,"totalValue":1869,"calibPath":28,"boostCells":77,"boostPct":4.6,"markerDists":[14,16,16],"corePairDists":[16,16,32],"coreSpan":32,"nearestEq":14,"manhattan":28,"detour":0,"centerBlocked":false}},{"id":"F04","name":"黄金核反应堆","en":"Core Reactor","difficulty":4,"category":"开阔与资源经济","style":"中央反应堆单核巨库（113 关键格）","spawnType":"远距对角","coreStyle":"核芯与外冷却环阵","calib":[[6,34],[34,6]],"terrain":[".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".................#######.................","...........##...............##...........","...........#.................#...........",".............######...######.............",".............#......*......#.............",".............#...*******...#.............",".............#..*********..#.............","..........#..#.***********.#..#..........","..........#..#.***********.#..#..........","..........#....***********....#..........","..........#...*************...#..........","..........#....***********....#..........","..........#..#.***********.#..#..........","..........#..#.***********.#..#..........",".............#..*********..#.............",".............#...*******...#.............",".............#......*......#.............",".............######...######.............","...........#.................#...........","...........##...............##...........",".................#######.................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,14],[20,15],[16,16],[17,16],[18,16],[19,16],[20,16],[21,16],[22,16],[23,16],[24,16],[16,17],[20,17],[24,17],[16,18],[20,18],[24,18],[16,19],[20,19],[24,19],[14,20],[15,20],[16,20],[17,20],[18,20],[19,20],[20,20],[21,20],[22,20],[23,20],[24,20],[25,20],[26,20],[16,21],[20,21],[24,21],[16,22],[20,22],[24,22],[16,23],[20,23],[24,23],[16,24],[17,24],[18,24],[19,24],[20,24],[21,24],[22,24],[23,24],[24,24],[20,25],[20,26]]},{"marker":[8,8],"cells":[[8,6],[7,7],[8,7],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8],[12,8],[13,8],[8,9],[9,9],[10,9],[8,10],[9,10],[8,11],[8,12],[8,13]]},{"marker":[32,32],"cells":[[32,27],[32,28],[32,29],[31,30],[32,30],[30,31],[31,31],[32,31],[27,32],[28,32],[29,32],[30,32],[31,32],[32,32],[33,32],[34,32],[32,33],[33,33],[32,34]]}],"summary":"全图全部 113 格关键图形高度浓缩于中央 15×15 反应堆舱内（单舱即藏 339 分），四面由交错防辐射折流墙严密拱卫。","features":["绝对的单核心高密度经济：中央反应堆舱汇聚 113 格关键图形，外围广袤空间零关键格，爆发点极度集中","四面双层防辐射折流墙在舱口构造 L 形减速弯，强行拉长进出舱路径，大幅抬高满载逃生时的被截风险","反应堆核心环状加速带与外围冷却环（91 格，三核跨距 48 步）叠加持核 +30% 永久分，单次大闭合可轰出 150+ 额外分"],"intent":"极致收益集中下的节奏博弈：考验持核窗口的爆发闭合计算、舱口守株待兔截杀，以及何时果断放弃外围全员进舱。","tags":["中央金库","超高爆发","折流防线"],"stats":{"defects":84,"defectPct":5.0,"keys":113,"totalValue":1823,"calibPath":56,"boostCells":91,"boostPct":5.4,"markerDists":[28,28,28],"corePairDists":[24,24,48],"coreSpan":48,"nearestEq":28,"manhattan":56,"detour":0,"centerBlocked":false}},{"id":"F05","name":"融合攻坚","en":"Reticle Assault","difficulty":4,"category":"近身高压对抗","style":"内框近战 + 外环十字分区","spawnType":"近距对角","coreStyle":"内框中短距对角阵","calib":[[15,25],[25,15]],"terrain":["....................#....................","....................#....................","....................#....................","....................#....................",".........................................",".........................................","....................#....................","........**..........#..........**........",".......***..........#..........***.......",".......***..........#..........***.......","..........####..###############..........","..........#...................#..........","..........#...................#..........","..........#...................#..........","..........#..............................","..........#..............................","..........#...................#..........","..........#...................#..........","..........#.........*.........#..........","..........#........***........#..........","####..#####.......*****.......#####..####","..........#........***........#..........","..........#.........*.........#..........","..........#...................#..........","..........#...................#..........","..............................#..........","..............................#..........","..........#...................#..........","..........#...................#..........","..........#...................#..........","..........###############..####..........",".......***..........#..........***.......",".......***..........#..........***.......","........**..........#..........**........","....................#....................",".........................................",".........................................","....................#....................","....................#....................","....................#....................","....................#...................."],"boost_zones":[{"marker":[20,20],"cells":[[20,15],[20,16],[20,17],[20,18],[19,19],[20,19],[21,19],[15,20],[16,20],[17,20],[18,20],[19,20],[20,20],[21,20],[22,20],[23,20],[24,20],[25,20],[19,21],[20,21],[21,21],[20,22],[20,23],[20,24],[20,25]]},{"marker":[14,14],"cells":[[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[12,5],[13,5],[14,5],[5,6],[6,6],[14,6],[5,7],[14,7],[5,8],[14,8],[5,9],[14,9],[5,10],[14,10],[5,11],[14,11],[5,12],[14,12],[5,13],[14,13],[5,14],[14,14],[5,15],[5,16],[5,17],[5,18],[5,19],[5,20],[5,21],[5,22]]},{"marker":[26,26],"cells":[[35,18],[35,19],[35,20],[35,21],[35,22],[35,23],[35,24],[35,25],[26,26],[35,26],[26,27],[35,27],[26,28],[35,28],[26,29],[35,29],[26,30],[35,30],[26,31],[35,31],[26,32],[35,32],[26,33],[35,33],[26,34],[34,34],[35,34],[26,35],[27,35],[28,35],[29,35],[30,35],[31,35],[32,35],[33,35],[34,35]]}],"summary":"放大后的中央光罩方框将双方近距出生点囊括其中，内场短兵相接，外环由十字分区墙切割为四大战区。","features":["双方出生点同处 21×21 中央光罩方框内（仅隔 20 步），开局即围绕中央菱形关键区贴身缠斗","四组对称削角 8 格关键区如光刻对准标紧贴方框四角，与外环十字分区墙和 2 格风车门形成清晰联动","中央十字加速枢纽统御内场交锋，西北/东南折角加速廊道串联晶核刷新点、方框闸门与外环分区咽喉"],"intent":"内场近身博弈与外环破门分区双线推进，在正面抢核与穿门包抄间把握攻守节奏。","tags":["融合攻坚","内场缠斗","外环分区"],"stats":{"defects":104,"defectPct":6.2,"keys":45,"totalValue":1667,"calibPath":20,"boostCells":97,"boostPct":5.8,"markerDists":[10,12,12],"corePairDists":[12,12,24],"coreSpan":24,"nearestEq":10,"manhattan":20,"detour":0,"centerBlocked":false}},{"id":"F06","name":"零距起搏","en":"Point-Blank Ignition","difficulty":5,"category":"近身高压对抗","style":"14 步微偏水平零距 + 紧凑斜脊","spawnType":"微偏极近","coreStyle":"紧凑斜脊高压阵","calib":[[15,22],[25,18]],"terrain":[".........................................",".........................................",".........................................",".........................................","....##.............................##....","....#..........***********..........#....",".........................................",".........................................","..........#########...#########..........","..........#...................#..........","..........#...................#..........","..........#......**...**......#..........",".....####.#.........*.........#.####.....",".....#..............*..............#.....",".....#.............................#.....",".....#.............................#.....","..*..#.............................#..*..","..*..#.............................#..*..","..*..#.............................#..*..","..*...................................*..","..*...................................*..","..*...................................*..","..*..#.............................#..*..","..*..#.............................#..*..","..*..#.............................#..*..",".....#.............................#.....",".....#.............................#.....",".....#..............*..............#.....",".....####.#.........*.........#.####.....","..........#......**...**......#..........","..........#...................#..........","..........#...................#..........","..........#########...#########..........",".........................................",".........................................","....#..........***********..........#....","....##.............................##....",".........................................",".........................................",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,19],[19,20],[20,20],[21,20],[20,21]]},{"marker":[18,16],"cells":[[15,10],[16,10],[17,10],[18,10],[19,10],[20,10],[21,10],[22,10],[18,11],[18,12],[18,13],[18,14],[17,15],[18,15],[19,15],[16,16],[17,16],[18,16],[19,16],[20,16]]},{"marker":[22,24],"cells":[[20,24],[21,24],[22,24],[23,24],[24,24],[21,25],[22,25],[23,25],[22,26],[22,27],[22,28],[22,29],[18,30],[19,30],[20,30],[21,30],[22,30],[23,30],[24,30],[25,30]]}],"summary":"全库最短出生距（仅 14 步）的微偏水平高压近战图，三处晶核点呈紧凑斜脊（6/6/12 步）展开，开局即贴身血拼。","features":["微偏水平极近出生点 [15,22] 与 [25,18]（仅隔 14 步），开局 7 步即在中心碰撞，极大强化 3×3 校准区免死机制","三处晶核点沿中轴偏折拉开至 [20,20]、[18,16]、[22,24]（跨距 12 步），既保留高频近战节奏又避免扎堆同格","上下两翼与双方身后布置对称弧形护盾（104 格）与 52 格关键图形带，提供“中路死磕”与“绕背偷分”双重分支"],"intent":"极近距高压对抗：检验开局前 30 回合的预判截断、对撞双毁规避，以及在被压制时向南北翼脱困的能力。","tags":["零距对抗","紧凑斜核","贴身截杀"],"stats":{"defects":104,"defectPct":6.2,"keys":52,"totalValue":1681,"calibPath":14,"boostCells":45,"boostPct":2.7,"markerDists":[7,9,9],"corePairDists":[6,6,12],"coreSpan":12,"nearestEq":7,"manhattan":14,"detour":0,"centerBlocked":false}},{"id":"F07","name":"测试键阵列","en":"Test-Key Lattice","difficulty":4,"category":"高速机动控制","style":"偶数点阵 + 双轨芯片总线","spawnType":"远距对角","coreStyle":"总线经典平衡阵","calib":[[6,34],[34,6]],"terrain":[".........................................",".#...#...#...#...#...#...#...#...#...#...",".........................................","...#...#...#...#...#...#...#...........#.",".........................................",".#...#...#...#...#...#...#...#...........","......***................................","...#..*#...#...#...#...#...#...........#.","......*..................................",".#...#...#...#...#...#...#...#...........",".........................................","...#...#...#...#...#...#...#...#...#...#.","............***..........................",".#...#...#..*#...#...#...#...#...#...#...","............*............................","...#...#...#...#...#...#...#...#...#...#.",".........................................",".#...#...#...#...#..*#...#...#...#...#...","....................*....................","...#...#...#...#...#*..#...#...#...#...#.",".................*******.................",".#...#...#...#...#..*#...#...#...#...#...","....................*....................","...#...#...#...#...#*..#...#...#...#...#.",".........................................",".#...#...#...#...#...#...#...#...#...#...","............................*............","...#...#...#...#...#...#...#*..#...#...#.","..........................***............",".#...#...#...#...#...#...#...#...#...#...",".........................................","...........#...#...#...#...#...#...#...#.","..................................*......",".#...........#...#...#...#...#...#*..#...","................................***......","...........#...#...#...#...#...#...#...#.",".........................................",".#...........#...#...#...#...#...#...#...",".........................................","...#...#...#...#...#...#...#...#...#...#.","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,14],[20,15],[20,16],[20,17],[18,18],[19,18],[20,18],[21,18],[22,18],[18,19],[20,19],[22,19],[14,20],[15,20],[16,20],[17,20],[18,20],[19,20],[20,20],[21,20],[22,20],[23,20],[24,20],[25,20],[26,20],[18,21],[20,21],[22,21],[18,22],[19,22],[20,22],[21,22],[22,22],[20,23],[20,24],[20,25],[20,26]]},{"marker":[10,10],"cells":[[8,8],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[8,9],[10,9],[8,10],[9,10],[10,10],[11,10],[12,10],[13,10],[14,10],[8,11],[10,11],[8,12],[10,12],[8,13],[10,13],[8,14],[10,14]]},{"marker":[30,30],"cells":[[30,26],[32,26],[30,27],[32,27],[30,28],[32,28],[30,29],[32,29],[26,30],[27,30],[28,30],[29,30],[30,30],[31,30],[32,30],[30,31],[32,31],[26,32],[27,32],[28,32],[29,32],[30,32],[31,32],[32,32]]}],"summary":"沿用 P05 交错测试键点阵，以规整的芯片双轨总线重塑加速区与关键图形簇，考验密集阵列下的高速变道与穿缝博弈。","features":["完整保留 184 格交错测试键缺陷，仅偶数行与偶数列可畅通直行，奇数格需穿缝绕行","中央芯片环十字总线与西北/东南齐平双轨折角总线严丝合缝贴合偶数网格缝，无多余碎刺","关键图形以中心十字星与折角内外双折尺簇嵌入阵列，兼顾高速抢核与穿缝闭合"],"intent":"驾驭偶数网格高速总线，在穿缝抢分、变道截断与超频晶核轮换之间精准算步。","tags":["密集障碍","网格总线","路径规划"],"stats":{"defects":184,"defectPct":10.9,"keys":33,"totalValue":1563,"calibPath":56,"boostCells":85,"boostPct":5.1,"markerDists":[28,28,28],"corePairDists":[20,20,40],"coreSpan":40,"nearestEq":28,"manhattan":56,"detour":0,"centerBlocked":false}},{"id":"F08","name":"磁悬浮环道","en":"Maglev Beltway","difficulty":4,"category":"高速机动控制","style":"360° 外环磁悬浮高速路 + 慢速内城","spawnType":"极远对角","coreStyle":"外环极角极限跨距阵","calib":[[5,35],[35,5]],"terrain":[".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........##...................#..........",".........#.....................#.........",".........................................",".........................................",".............######...######.............",".............#**....**....*#.............",".............#*.....*.....*#.............",".............#..###...###..#.............",".............#..#**....*#..#.............",".............#..#*..*..*#..#.............","...................***....*..............","..............**..*****..**..............","..............*....***...................",".............#..#*..*..*#..#.............",".............#..#*....**#..#.............",".............#..###...###..#.............",".............#*.....*.....*#.............",".............#*....**....**#.............",".............######...######.............",".........................................",".........................................",".........#.....................#.........","..........#...................##.........",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[19,19],[20,19],[21,19],[19,20],[20,20],[21,20],[19,21],[20,21],[21,21]]},{"marker":[4,4],"cells":[[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],[12,2],[13,2],[14,2],[15,2],[16,2],[17,2],[18,2],[19,2],[20,2],[21,2],[22,2],[23,2],[24,2],[25,2],[26,2],[27,2],[28,2],[29,2],[30,2],[31,2],[32,2],[33,2],[34,2],[35,2],[36,2],[37,2],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[11,3],[12,3],[13,3],[14,3],[15,3],[16,3],[17,3],[18,3],[19,3],[20,3],[21,3],[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3],[30,3],[31,3],[32,3],[33,3],[34,3],[35,3],[36,3],[2,4],[3,4],[4,4],[5,4],[2,5],[3,5],[4,5],[5,5],[2,6],[3,6],[2,7],[3,7],[2,8],[3,8],[2,9],[3,9],[2,10],[3,10],[2,11],[3,11],[2,12],[3,12],[2,13],[3,13],[2,14],[3,14],[2,15],[3,15],[2,16],[3,16],[2,17],[3,17],[2,18],[3,18],[2,19],[3,19],[2,20],[3,20],[2,21],[3,21],[2,22],[3,22],[2,23],[3,23],[2,24],[3,24],[2,25],[3,25],[2,26],[3,26],[2,27],[3,27],[2,28],[3,28],[2,29],[3,29],[2,30],[3,30],[2,31],[3,31],[2,32],[3,32],[2,33],[3,33],[2,34],[3,34],[2,35],[3,35],[2,36],[3,36],[2,37]]},{"marker":[36,36],"cells":[[38,3],[37,4],[38,4],[37,5],[38,5],[37,6],[38,6],[37,7],[38,7],[37,8],[38,8],[37,9],[38,9],[37,10],[38,10],[37,11],[38,11],[37,12],[38,12],[37,13],[38,13],[37,14],[38,14],[37,15],[38,15],[37,16],[38,16],[37,17],[38,17],[37,18],[38,18],[37,19],[38,19],[37,20],[38,20],[37,21],[38,21],[37,22],[38,22],[37,23],[38,23],[37,24],[38,24],[37,25],[38,25],[37,26],[38,26],[37,27],[38,27],[37,28],[38,28],[37,29],[38,29],[37,30],[38,30],[37,31],[38,31],[37,32],[38,32],[37,33],[38,33],[37,34],[38,34],[35,35],[36,35],[37,35],[38,35],[35,36],[36,36],[37,36],[38,36],[4,37],[5,37],[6,37],[7,37],[8,37],[9,37],[10,37],[11,37],[12,37],[13,37],[14,37],[15,37],[16,37],[17,37],[18,37],[19,37],[20,37],[21,37],[22,37],[23,37],[24,37],[25,37],[26,37],[27,37],[28,37],[29,37],[30,37],[31,37],[32,37],[33,37],[34,37],[35,37],[36,37],[37,37],[38,37],[3,38],[4,38],[5,38],[6,38],[7,38],[8,38],[9,38],[10,38],[11,38],[12,38],[13,38],[14,38],[15,38],[16,38],[17,38],[18,38],[19,38],[20,38],[21,38],[22,38],[23,38],[24,38],[25,38],[26,38],[27,38],[28,38],[29,38],[30,38],[31,38],[32,38],[33,38],[34,38],[35,38],[36,38],[37,38],[38,38]]}],"summary":"全长贯穿四边的 360° 外环磁悬浮高速带（293 格）将慢速内城团团包围，两翼晶核直置外环极角（跨距 64 步，全库最远）。","features":["距基板边界 2 格处铺设完整 360° 封闭外环磁悬浮公路（293 格加速），沿边巡航全程恒定 2 格/回合极速狂飙","两翼晶核点直设外环西北/东南极角 [4,4] 与 [36,36]，与中央内城核 [20,20] 拉开全库最大跨距（32/32/64 步）","内场重装城壁（74 格）构筑纯 1 步慢速迷城并密藏 45 格关键图形，形成“外环极速奔袭 vs 进城慢速抢分”极致反差"],"intent":"极致速度与价值空间分离：考验外环超长高速奔袭抢核、长轮廓风险管控，以及持核后切入慢速内城爆发闭合的时机把握。","tags":["360°外环高速","极远外环核","内城慢速"],"stats":{"defects":74,"defectPct":4.4,"keys":45,"totalValue":1697,"calibPath":60,"boostCells":293,"boostPct":17.4,"markerDists":[30,32,32],"corePairDists":[32,32,64],"coreSpan":64,"nearestEq":30,"manhattan":60,"detour":0,"centerBlocked":false}},{"id":"F09","name":"晶格蜂巢","en":"Hex-Cell Array","difficulty":4,"category":"结构与手性拓扑","style":"四向对称交错蜂巢微腔阵列","spawnType":"远距对角","coreStyle":"外翼蜂腔远距阵","calib":[[7,33],[33,7]],"terrain":[".........................................",".............#*.....*....................",".............***...***...................","..............*#....*....................",".....#.....#.....#.....#.................","....###...###...###...###...#............",".....#.....#.....#.....#.................","........*.....*....#*....................",".......***...***...***...................","........*.....*.....*#...................",".....#.....#.....#.....#.................","....###...###...###...###...#............",".....#.....#.....#.....#.....#.....#.....",".#*.....*....#*..........#*..............",".***...***...***.........***.............","..*#....*.....*#..........*#.............",".....#.....#.....#.....#.....#.....#.....","....###...###...###...###...###...###....",".....#.....#.....#.....#.....#.....#.....","..*....#*...........*..........#*.....*..",".***...***.........***.........***...***.","..*.....*#..........*...........*#....*..",".....#.....#.....#.....#.....#.....#.....","....###...###...###...###...###...###....",".....#.....#.....#.....#.....#.....#.....",".............#*..........#*.....*....#*..",".............***.........***...***...***.","..............*#..........*#....*.....*#.",".....#.....#.....#.....#.....#.....#.....","............#...###...###...###...###....",".................#.....#.....#.....#.....","...................#*.....*.....*........","...................***...***...***.......","....................*#....*.....*........",".................#.....#.....#.....#.....","............#...###...###...###...###....",".................#.....#.....#.....#.....","....................*....#*..............","...................***...***.............","....................*.....*#.............","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[19,18],[20,18],[21,18],[18,19],[19,19],[20,19],[21,19],[22,19],[18,20],[19,20],[20,20],[21,20],[22,20],[18,21],[19,21],[20,21],[21,21],[22,21],[19,22],[20,22],[21,22]]},{"marker":[8,8],"cells":[[8,5],[7,6],[8,6],[9,6],[6,7],[7,7],[8,7],[9,7],[10,7],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8],[6,9],[7,9],[8,9],[9,9],[10,9],[7,10],[8,10],[9,10],[8,11]]},{"marker":[32,32],"cells":[[32,29],[31,30],[32,30],[33,30],[30,31],[31,31],[32,31],[33,31],[34,31],[29,32],[30,32],[31,32],[32,32],[33,32],[34,32],[35,32],[30,33],[31,33],[32,33],[33,33],[34,33],[31,34],[32,34],[33,34],[32,35]]}],"summary":"由错位蜂巢微腔拼接而成的规则晶格阵列，三处晶核枢纽远布中央与西北/东南外翼蜂腔（24/24/48 步），考验跨腔合围与二次扩散。","features":["全图以 6×6 步距构筑规则交错的蜂巢微腔（172 格缺陷墙），腔壁间留有 3 格连通门，兼顾高频微操与跨腔合围","115 格关键图形以 3~5 格晶簇嵌入各蜂巢腔心，形成星罗棋布的多点收益分布，单靠单点爆发难以致胜","三组对称环状加速枢纽（71 格）外推至 [20,20]、[8,8]、[32,32]（跨距 48 步），强迫跨多腔室长程转场争夺晶核"],"intent":"精细网格拓扑与闭合空洞校验：防止启发式搜索在多腔室中陷入局部最优，精准识别可一次吞并的相邻蜂腔与长距转场路径。","tags":["蜂巢微腔","二次扩散校验","远翼蜂核"],"stats":{"defects":172,"defectPct":10.2,"keys":115,"totalValue":1739,"calibPath":52,"boostCells":71,"boostPct":4.2,"markerDists":[26,26,26],"corePairDists":[24,24,48],"coreSpan":48,"nearestEq":26,"manhattan":52,"detour":0,"centerBlocked":false}},{"id":"F10","name":"风车涡轮","en":"Pinwheel Turbine","difficulty":4,"category":"结构与手性拓扑","style":"90° 手性四叶风车涡轮（顺逆不对称）","spawnType":"中远对角","coreStyle":"手性外叶尖宽距阵","calib":[[8,32],[32,8]],"terrain":[".........................................",".........................................",".........................................",".......................####..............","..........................#..............","..........................#..............","..................##########.............","..................#....**.#..............","..................#.......#..............","..................#..***..#..............","..................#...**.................",".........................................","......####...............................","......#...........#......................","...#######........#......................","...#..#...........#......................","...#..#*..........#......................","...#..#*.**..............................","......#..**.........*...####..#####......","......#..*.........***............#......","......#...........*****...........#......","......#............***.........*..#......","......#####..####...*.........**..#......","..............................**.*#..#...","......................#..........*#..#...","......................#...........#..#...","......................#........#######...","......................#...........#......","...............................####......",".........................................",".................**...#..................","..............#..***..#..................","..............#.......#..................","..............#.**....#..................",".............##########..................","..............#..........................","..............#..........................","..............####.......................",".........................................",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[19,18],[20,18],[21,18],[18,19],[19,19],[20,19],[21,19],[22,19],[18,20],[19,20],[20,20],[21,20],[22,20],[18,21],[19,21],[20,21],[21,21],[22,21],[19,22],[20,22],[21,22]]},{"marker":[9,11],"cells":[[9,8],[9,9],[8,10],[9,10],[6,11],[7,11],[8,11],[9,11],[10,11],[11,11],[12,11],[10,12],[9,13]]},{"marker":[31,29],"cells":[[31,27],[30,28],[28,29],[29,29],[30,29],[31,29],[32,29],[33,29],[34,29],[31,30],[32,30],[31,31],[31,32]]}],"summary":"严格满足 90° 手性旋转对称的四叶风车涡轮结构，顺逆旋向路径阻力截然不同，三处晶核点由轮毂大幅外推至外翼叶尖（20/20/40 步）。","features":["四枚弯曲涡轮转子叶片与外圈定子导叶（116 格）构成纯手性涡流场，无任何镜像对称，顺逆绕行成本显著不同","叶片根部留有精确导流缺口，使两侧晶核点大幅外推至两翼外涡室（跨距 40 步），叠加 47 格切向加速滑流放大旋向差","41 格关键图形聚于涡轮中心轮毂与四叶叶尖涡室，诱导束斑沿顺风涡流展开大跨度弧形合围"],"intent":"手性方向不对称拓扑：考验算法打破“左转/右转等价”隐含假设，在宽跨距手性涡流中精准识别顺逆旋向最优拦截路线。","tags":["手性风车","四叶涡轮","顺逆不对称"],"stats":{"defects":116,"defectPct":6.9,"keys":41,"totalValue":1647,"calibPath":48,"boostCells":47,"boostPct":2.8,"markerDists":[24,26,26],"corePairDists":[20,20,40],"coreSpan":40,"nearestEq":24,"manhattan":48,"detour":0,"centerBlocked":false}},{"id":"F11","name":"双向闸门","en":"Airlock Chambers","difficulty":5,"category":"咽喉攻防陷阱","style":"六座 1 格双门气闸洁净室 + 偏轴出生","spawnType":"偏轴斜角","coreStyle":"偏轴气闸走廊阵","calib":[[5,25],[35,15]],"terrain":[".........................................",".........................................","..#########.....#########...#########....","..#.......#.....#.......#...#.......#....","..#.****..#.....#.*****.#...#.****..#....","..#.****..##....#.*****.#..##.****..#....","..#.****..........*****.#.....****..#....","..#.****..##....#.......#..##.......#....","..#.......#.....#.......#...#.......#....","..#.......#.....#.......#...####.####....","..####.####.....####.####................",".....#.#...........#.#...................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................","....................*....................","...................***...................","....................*....................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................",".........................................","...................#.#...........#.#.....","................####.####.....####.####..","....####.####...#.......#.....#.......#..","....#.......#...#.......#.....#.......#..","....#.......##..#.......#....##..****.#..","....#..****.....#.*****..........****.#..","....#..****.##..#.*****.#....##..****.#..","....#..****.#...#.*****.#.....#..****.#..","....#.......#...#.......#.....#.......#..","....#########...#########.....#########..",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,17],[20,18],[20,19],[16,20],[17,20],[18,20],[19,20],[20,20],[21,20],[22,20],[23,20],[24,20],[20,21],[20,22],[20,23]]},{"marker":[15,13],"cells":[[15,11],[15,12],[12,13],[13,13],[14,13],[15,13],[16,13],[17,13],[18,13],[15,14],[15,15]]},{"marker":[25,27],"cells":[[25,25],[25,26],[22,27],[23,27],[24,27],[25,27],[26,27],[27,27],[28,27],[25,28],[25,29]]}],"summary":"六座全封闭洁净室金库以 1 格双门气闸前室与走廊相连，配偏轴出生点 [5,25] 与 [35,15]，三处晶核点沿偏轴长廊拉开（12/12/24 步）。","features":["六座独立矩形洁净室（192 格舱壁）每座仅设 1 格宽双层气闸门，进出必经狭小前室，防守方一步即可锁死退路","洁净室内封存 91 格成片高分关键图形，同时偏轴出生构型打破常规水平/对角对称判断","三条气闸走廊加速带（37 格）连接拉开后的三处晶核枢纽（跨距 24 步），唯有借高速冲刺或抓准对手停机窗口才能安全掏舱"],"intent":"单格气闸进出风控与时机博弈：考验关门打狗陷阱识别、高风险封闭金库收益折现及利用对手 3 回合停机窗口抢舱。","tags":["双门气闸","偏轴出生","关门打狗"],"stats":{"defects":192,"defectPct":11.4,"keys":91,"totalValue":1671,"calibPath":40,"boostCells":37,"boostPct":2.2,"markerDists":[20,22,22],"corePairDists":[12,12,24],"coreSpan":24,"nearestEq":20,"manhattan":40,"detour":0,"centerBlocked":false}},{"id":"F12","name":"量子隧穿","en":"Quantum Tunnels","difficulty":5,"category":"咽喉攻防陷阱","style":"5 格厚双硅坝 + 不可逆 1 格量子隧道","spawnType":"水平中距","coreStyle":"纵轴跨坝秘库阵","calib":[[6,20],[34,20]],"terrain":[".........................................",".........................................",".........................................",".....*..*..*..*..*..*..*..*..*..*..*.....",".....**.**.**.**.**.**.**.**.**.**.**....",".........................................",".........................................",".........................................","..#####.######.#####.#####.######.#####..","..#####.######.#####.#####.######.#####..","..#####.######.#####.#####.######.#####..","..#####.######.#####.#####.######.#####..","..#####.######.#####.#####.######.#####..","...............#.........#...............","...............#.........#...............","............#..#.........#..#............","............#..#.........#..#............","............#..#.........#..#............","............#..#....*....#..#............","............#......***......#............","............#.....*****.....#............","............#......***......#............","............#..#....*....#..#............","............#..#.........#..#............","............#..#.........#..#............","............#..#.........#..#............","...............#.........#...............","...............#.........#...............","..#####.######.#####.#####.######.#####..","..#####.######.#####.#####.######.#####..","..#####.######.#####.#####.######.#####..","..#####.######.#####.#####.######.#####..","..#####.######.#####.#####.######.#####..",".........................................",".........................................",".........................................","....**.**.**.**.**.**.**.**.**.**.**.....",".....*..*..*..*..*..*..*..*..*..*..*.....",".........................................",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,15],[20,16],[20,17],[20,18],[19,19],[20,19],[21,19],[17,20],[18,20],[19,20],[20,20],[21,20],[22,20],[23,20],[19,21],[20,21],[21,21],[20,22],[20,23],[20,24],[20,25]]},{"marker":[20,7],"cells":[[19,6],[20,6],[21,6],[13,7],[14,7],[15,7],[16,7],[17,7],[18,7],[19,7],[20,7],[21,7],[22,7],[23,7],[24,7],[25,7],[26,7],[27,7],[14,8],[20,8],[26,8],[14,9],[20,9],[26,9],[14,10],[20,10],[26,10],[14,11],[20,11],[26,11],[14,12],[20,12],[26,12],[20,13]]},{"marker":[20,33],"cells":[[20,27],[14,28],[20,28],[26,28],[14,29],[20,29],[26,29],[14,30],[20,30],[26,30],[14,31],[20,31],[26,31],[14,32],[20,32],[26,32],[13,33],[14,33],[15,33],[16,33],[17,33],[18,33],[19,33],[20,33],[21,33],[22,33],[23,33],[24,33],[25,33],[26,33],[27,33],[19,34],[20,34],[21,34]]}],"summary":"南北两道 5 格厚实心硅坝各被五条 1 格不可逆直线隧道洞穿，南北晶核深藏坝后秘库（跨距 26 步），抢核必钻死亡隧道！","features":["厚达 5 格的南北双巨坝（366 格）将上下秘库彻底隔离，穿坝必须钻入 5 格长、1 格宽的不可逆直线隧道","东西双层折流照壁精准拉平中厅与南北秘库步程，使三处晶核点分别坐落于中厅 [20,20] 与坝后南北秘库 [20,7]、[20,33]（跨距 26 步）","隧道口与隧道内布设加速发射道（89 格），满速 2 格仅需 3 回合即可穿坝抢核，而 1 步慢穿极易在洞中遭堵口双毁"],"intent":"不可逆长隧道与跨坝抢核博弈：考验 1 格窄道不可掉头约束推演、洞口变速时机把握与跨坝 20 回合预告调度。","tags":["不可逆隧道","跨坝抢核","双巨坝"],"stats":{"defects":366,"defectPct":21.8,"keys":79,"totalValue":1473,"calibPath":50,"boostCells":89,"boostPct":5.3,"markerDists":[26,27,27],"corePairDists":[13,13,26],"coreSpan":26,"nearestEq":25,"manhattan":28,"detour":22,"centerBlocked":false}},{"id":"F13","name":"沙漏咽喉","en":"Hourglass Bottleneck","difficulty":5,"category":"咽喉攻防陷阱","style":"巨型楔体沙漏咽喉 + 边角隐秘暗道","spawnType":"反对角","coreStyle":"沙漏中腰侧龛阵","calib":[[8,8],[32,32]],"terrain":[".........................................",".....................................***.",".....................................***.","............................##########**.","..............****.........###########...","..............****........############...",".........................#############...","........................##############...",".......................###############...","......................################...",".....................#################...",".....................#################...",".....................#################...","......................###############....","....**.................#.###########.....","....**....................#########......","....**.....................#######.......","....**....................#######........","....................*......#####.........","...................***......###..........","..................*****..................","..........###......***...................",".........#####......*....................","........#######....................**....",".......#######.....................**....","......#########....................**....",".....###########.#.................**....","....###############......................","...#################.....................","...#################.....................","...#################.....................","...################......................","...###############.......................","...##############........................","...#############.........................","...############........****..............","...###########.........****..............",".**##########............................",".***.....................................",".***.....................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,18],[19,19],[20,19],[18,20],[19,20],[20,20],[21,20],[22,20],[20,21],[21,21],[20,22]]},{"marker":[15,25],"cells":[[15,23],[14,24],[15,24],[16,24],[15,25],[16,25],[17,25],[16,26]]},{"marker":[25,15],"cells":[[24,14],[23,15],[24,15],[25,15],[24,16],[25,16],[26,16],[25,17]]}],"summary":"巨型对角楔形缺陷从东北与西南夹击出狭长沙漏中腰，唯独在极远边角留出隐秘暗道，三处晶核点沿中腰斜向展开（10/10/20 步）。","features":["双方生于沙漏西北/东南双球室（[8,8] 与 [32,32]），中场收束为狭长咽喉（400 格楔体），正面交锋极易触发双毁碰撞","东北与西南楔体最外缘隐藏边疆偷渡暗道并内置宝藏矿点，绕行暗道可奇袭对手后院，但回程漫长风险极高","中腰两侧雕出对称晶核侧龛，将三处晶核点斜向拉开至 [20,20]、[15,25]、[25,15]（跨距 20 步，加速 27 格）"],"intent":"极端瓶颈控场与奇袭决策：在正面死守中腰、斜向三核拉扯与冒死走边疆暗道偷家之间寻找最优混合策略。","tags":["沙漏咽喉","隐秘暗道","瓶颈死斗"],"stats":{"defects":400,"defectPct":23.8,"keys":61,"totalValue":1403,"calibPath":48,"boostCells":27,"boostPct":1.6,"markerDists":[24,24,24],"corePairDists":[10,10,20],"coreSpan":20,"nearestEq":24,"manhattan":48,"detour":0,"centerBlocked":false}},{"id":"F14","name":"硅片迷宫","en":"Silicon Labyrinth","difficulty":5,"category":"迷宫极限寻路","style":"高密片上路由迷宫（非曼哈顿 68 步）","spawnType":"反对角","coreStyle":"迷宫非共线路由阵","calib":[[6,6],[34,34]],"terrain":["..................#......#...............","..................#......#...............","..................#......#...............","...........#####..#...#..#..####..#..#...","..................#...#.....#...**#..#...","..................#...#.....#...**#..#...","............#..#..#...#..#..#..####..#...","...............#...***......#.....#**#...","...............#...***......#.....#**#...","...........##..#..#...####..####..#..#...","..................#..........**......#...","...#..............#..........**......#...","...#..#..##########...#..####..#######...","...#..#..#.........***....**#.....#......","...#..#..#.........***....**#.....#......","####..####..#..#..#####..####..#..#..#...","......#.....#..................#.....#...","......#.....#..................#.....#...","...#..#..####..#..#...####..#..#######...",".......**#...**#..#***#..#**...#**.......",".......**#...**#..#***#..#**...#**.......",".......**#...**#..#***#..#**...#**.......","...#######..#..####...#..#..####..#..#...","...#.....#..................#.....#......","...#.....#..................#.....#......","...#..#..#..####..#####..#..#..####..####","......#.....#**....***.........#..#..#...","......#.....#**....***.........#..#..#...","...#######..####..#...##########..#..#...","...#......**..........#..............#...","...#......**..........#..................","...#..#..####..####...#..#..##...........","...#**#.....#......***...#...............","...#**#.....#......***...#...............","...#..####..#..#..#...#..#..#............","...#..#**...#.....#...#..................","...#..#**...#.....#...#..................","...#..#..####..#..#...#..#####...........","...............#......#..................","...............#......#..................","...............#......#.................."],"boost_zones":[{"marker":[20,20],"cells":[[20,18],[19,19],[20,19],[21,19],[19,20],[20,20],[21,20],[19,21],[20,21],[21,21],[20,22]]},{"marker":[32,13],"cells":[[31,11],[32,11],[33,11],[30,12],[30,13],[31,13],[32,13],[33,13],[30,14],[31,14],[32,14],[33,14],[32,15],[33,15]]},{"marker":[8,27],"cells":[[7,25],[8,25],[7,26],[8,26],[9,26],[10,26],[7,27],[8,27],[9,27],[10,27],[10,28],[7,29],[8,29],[9,29]]}],"summary":"高密度集成电路布线迷宫，322 格连续走线壁将双出生点最短路程拉长至 68 步，彻底粉碎一切曼哈顿距离启发式。","features":["采用对称迷宫与多回路互联拓扑构建，322 格高密度走线壁（19.2% 缺陷占比）构成曲折片上路由网络","真实最短路程达 68 步（远超 56 步曼哈顿直线距），考验 200ms 限时内的实时图搜索规划与逃生计算","89 格关键图形如芯片焊盘分布于主干交汇节点，三处加速枢纽（39 格）设于中枢与两翼主路由交叉口"],"intent":"极限寻路与算力压测：检验算法在复杂迷宫中的图搜索效率、死路剪枝、绕行闭合及防自困逃逸能力。","tags":["高密迷宫","电路布线","算力压测"],"stats":{"defects":322,"defectPct":19.2,"keys":89,"totalValue":1537,"calibPath":68,"boostCells":39,"boostPct":2.3,"markerDists":[34,35,35],"corePairDists":[19,19,38],"coreSpan":38,"nearestEq":34,"manhattan":56,"detour":12,"centerBlocked":false}},{"id":"F15","name":"回形蛇道","en":"Serpentine Track","difficulty":5,"category":"迷宫极限寻路","style":"横向 S 形蛇道（98 步超长绕行）","spawnType":"垂直远距","coreStyle":"蛇腹中枢斜对角阵","calib":[[20,37],[20,3]],"terrain":[".........................................",".........................................",".........................................",".........................................",".........................................","...........................**********....",".........................................",".........................................",".....####################################",".........................................",".........................................","........*.*.*#*.*.*.*.*.*.*#*.*.*........",".........................................",".........................................","##########.#########################.....",".........................................",".........................................",".........................................",".........................................","....................*....................","......**.**.**.**.*****.**.**.**.**......","....................*....................",".........................................",".........................................",".........................................",".........................................",".....#########################.##########",".........................................",".........................................","........*.*.*#*.*.*.*.*.*.*#*.*.*........",".........................................",".........................................","####################################.....",".........................................",".........................................","....**********...........................",".........................................",".........................................",".........................................",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,19],[15,20],[16,20],[17,20],[18,20],[19,20],[20,20],[21,20],[22,20],[23,20],[24,20],[25,20],[20,21]]},{"marker":[15,25],"cells":[[15,23],[10,24],[11,24],[12,24],[13,24],[14,24],[15,24],[16,24],[17,24],[18,24],[19,24],[13,25],[14,25],[15,25],[16,25],[17,25]]},{"marker":[25,15],"cells":[[23,15],[24,15],[25,15],[26,15],[27,15],[21,16],[22,16],[23,16],[24,16],[25,16],[26,16],[27,16],[28,16],[29,16],[30,16],[25,17]]}],"summary":"四道贯穿东西的交替折返长墙将基板折叠成超长 S 型赛道，双方出生最短路程拉长至 98 步，三晶核斜跨宽阔蛇腹（10/10/20 步）。","features":["四道交替开口的横向折返长墙（146 格）彻底封堵南北直行，并在内壁留 1 格极窄穿墙针孔捷径，实际出生距高达 98 步","中央蛇腹拓宽至 11 行纵深，三处晶核点斜向拉开至 [20,20]、[15,25]、[25,15]（跨距 20 步），打破蛇道内扎堆抢核","蛇腹直道与弯道铺设加速带（45 格），69 格关键图形沿蛇道蜿蜒铺开，穿针孔伏击与断后封锁极具毁灭性"],"intent":"极端非曼哈顿长程折叠拓扑：考验全图真实最短路规划、1 格针孔捷径识别与长折返通道内的截断/防反锁能力。","tags":["蛇形折返","超长绕行","穿墙针孔"],"stats":{"defects":146,"defectPct":8.7,"keys":69,"totalValue":1673,"calibPath":98,"boostCells":45,"boostPct":2.7,"markerDists":[49,49,49],"corePairDists":[10,10,20],"coreSpan":20,"nearestEq":49,"manhattan":34,"detour":64,"centerBlocked":false}},{"id":"F16","name":"双核裂变","en":"Twin Fission","difficulty":5,"category":"晶核专项调度","style":"斜断层劈开中心 (20,20) + 双侧裂变室","spawnType":"中近对角","coreStyle":"非对称 1∶2∶3 阶梯阵","calib":[[12,28],[28,12]],"terrain":[".........................................",".........................................",".........................................",".........................................","....**...................................","....*#...................................","......#..................................",".......#..............***................","........#.........######.................",".........#...............................",".........................................",".........................................",".................*.......................","..................*......................","...................*.....................","....................*....................",".....................*...........*.......","............*.........*.........#*.......","........#....*....##...*........#*.......","........#.....*...###...*.......#........","........#......*...###...*......#........","........#.......*...###...*.....#........",".......*#........*...##....*....#........",".......*#.........*.........*............",".......*...........*.....................","....................*....................",".....................*...................","......................*..................",".......................*.................",".........................................",".........................................","...............................#.........",".................######.........#........","................***..............#.......","..................................#......","...................................#*....","...................................**....",".........................................",".........................................",".........................................","........................................."],"boost_zones":[{"marker":[17,17],"cells":[[17,16],[18,16],[16,17],[17,17],[19,17],[20,17],[16,18],[21,18],[17,19],[22,19],[17,20],[23,20],[18,21],[23,21],[19,22],[24,22],[20,23],[21,23],[23,23],[24,23],[22,24],[23,24]]},{"marker":[11,11],"cells":[[11,9],[10,10],[11,10],[12,10],[9,11],[10,11],[11,11],[12,11],[13,11],[10,12],[11,12],[12,12],[11,13]]},{"marker":[29,29],"cells":[[29,27],[28,28],[29,28],[30,28],[27,29],[28,29],[29,29],[30,29],[31,29],[28,30],[29,30],[30,30],[29,31]]}],"summary":"一道斜贯中央的断层墙直接劈开正中心 (20,20)，三处晶核点全部偏离中心并呈非对称阶梯间距（12/24/36 步），打破一切中心先验。","features":["正中心 (20,20) 被斜向断层墙（18..22）彻底封死，三处晶核点分布于 [17,17]、[11,11]、[29,29]，形成全库唯一的非对称 1∶2∶3 阶梯间距","双方出生点相距 32 步却被中央斜墙阻隔，隔墙咫尺即可窥见对手轮廓，极易上演真假绕闸心理博弈","两组对称半月形加速弧紧贴断层两侧与外翼裂变室（48 格），配合 42 格矿区，抢占跨墙闸门即掌握绝对主动"],"intent":"反中心先验与非对称三核调度：测试中心不可达时的目标重定位、不等距三核轮换动态评估及隔墙双闸包抄能力。","tags":["中心断层","非对称核距","隔墙对峙"],"stats":{"defects":47,"defectPct":2.8,"keys":42,"totalValue":1718,"calibPath":32,"boostCells":48,"boostPct":2.9,"markerDists":[16,18,18],"corePairDists":[12,24,36],"coreSpan":36,"nearestEq":16,"manhattan":32,"detour":0,"centerBlocked":true}},{"id":"F17","name":"超频终局","en":"Overclock Finale","difficulty":5,"category":"晶核专项调度","style":"极角跨距三座八角晶核竞技场终考","spawnType":"极角对角","coreStyle":"极角三场超宽跨距阵","calib":[[4,36],[36,4]],"terrain":[".........................................","..##...##................................",".#.......#...............................",".#.......#.........****..................",".....*.............****..................","....***............****..................",".....*...................................",".#.......#........#####..................",".#.......#................***............","..##...##.................***............","..............**..........***............","..............**............#............","..........................####***........","............................#.***........","..........**................#.***........","..........**....###...###................","...............##.......##...............","...............#.........#...............",".......#.......#....*....#.......#.***...","...***.#...........***...........#.***...","...***.#..........*****..........#.***...","...***.#...........***...........#.***...","...***.#.......#....*....#.......#.......","...............#.........#...............","...............##.......##...............","................###...###....**..........","........***.#................**..........","........***.#............................","........***####..........................","............#............**..............","............***..........**..............","............***.................##...##..","............***................#.......#.","..................#####........#.......#.","...................................*.....","..................****............***....","..................****.............*.....","..................****.........#.......#.","...............................#.......#.","................................##...##..","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[20,16],[17,17],[18,17],[19,17],[20,17],[21,17],[22,17],[23,17],[17,18],[20,18],[23,18],[17,19],[20,19],[23,19],[16,20],[17,20],[18,20],[19,20],[20,20],[21,20],[22,20],[23,20],[24,20],[17,21],[20,21],[23,21],[17,22],[20,22],[23,22],[17,23],[18,23],[19,23],[20,23],[21,23],[22,23],[23,23],[20,24]]},{"marker":[5,5],"cells":[[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0],[17,0],[5,1],[4,3],[5,3],[6,3],[0,4],[3,4],[4,4],[5,4],[6,4],[7,4],[0,5],[1,5],[3,5],[4,5],[5,5],[6,5],[7,5],[0,6],[3,6],[4,6],[5,6],[6,6],[7,6],[0,7],[4,7],[5,7],[6,7],[0,8],[0,9],[0,10],[0,11],[0,12],[0,13],[0,14],[0,15],[0,16],[0,17]]},{"marker":[35,35],"cells":[[40,23],[40,24],[40,25],[40,26],[40,27],[40,28],[40,29],[40,30],[40,31],[40,32],[34,33],[35,33],[36,33],[40,33],[33,34],[34,34],[35,34],[36,34],[37,34],[40,34],[33,35],[34,35],[35,35],[36,35],[37,35],[39,35],[40,35],[33,36],[34,36],[35,36],[36,36],[37,36],[40,36],[34,37],[35,37],[36,37],[35,39],[23,40],[24,40],[25,40],[26,40],[27,40],[28,40],[29,40],[30,40],[31,40],[32,40],[33,40],[34,40],[35,40],[36,40]]}],"summary":"专为决赛“超频晶核 + 动态赏金”打造的终极考场：三座八角晶核竞技场跨距拉至惊人的 30/30/60 步，高值金库夹于岔路。","features":["极角出生 [4,36] 与 [36,4]（相距 64 步），三座带双入口的八角晶核竞技场分踞 [20,20]、[5,5]、[35,35]，单臂跨场达 30 步","20 回合晶核预告窗口刚好覆盖单次跨场全力奔袭，而 123 格高分金库恰巧坐落于三座竞技场之间的岔路，鱼与熊掌不可兼得","每座竞技场均由“外环高速弧道（139 格）”与“内侧 1 步窄捷径”双路联通，全面终考预告响应、抢核易主与逆风赏金收割"],"intent":"决赛机制全维度终极压轴：将 20 回合预告调度、跨场转进、持核 +30% 爆发与 80 分逆风截断全部拉至最高博弈烈度。","tags":["晶核终考","极远三场","决赛压轴"],"stats":{"defects":94,"defectPct":5.6,"keys":123,"totalValue":1833,"calibPath":64,"boostCells":139,"boostPct":8.3,"markerDists":[32,32,32],"corePairDists":[30,30,60],"coreSpan":60,"nearestEq":32,"manhattan":64,"detour":0,"centerBlocked":false}},{"id":"F18","name":"逆境双色","en":"Ruined Frontier","difficulty":4,"category":"泛化与综合压轴","style":"平整沃野主场 + 复杂废墟中立矿区","spawnType":"远距对角","coreStyle":"废墟深嵌远翼阵","calib":[[7,33],[33,7]],"terrain":[".........................................",".........................................","............#####........................","...#####...#####.........................","...#.*....****##.#.......................","...#**#####***##*#.......................","...#.#......#*##*#.......................","...#.#......#...*#.......................",".....#......#....#.......................",".....#......######.......................","....*#..........*........................","...#**.........***.......................","..##**####....#.*........................","..##***..#....#..........................","..#####..#..#####........................","..#####..#.*..#####......................","..#..***.#***.##.........................","....######.*...#.........................","...............#.........................","....................*....................","...................***...................","....................*....................",".........................#...............",".........................#...*.######....",".........................##.***#.***..#..","......................#####..*.#..#####..","........................#####..#..#####..","..........................#....#..***##..","........................*.#....####**##..",".......................***.........**#...","........................*..........#*....",".......................######......#.....",".......................#....#......#.....",".......................#*...#......#.#...",".......................#*##*#......#.#...",".......................#*##***#####**#...",".......................#.##****....*.#...",".........................#####...#####...","........................#####............",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[24,16],[23,17],[22,18],[19,19],[20,19],[21,19],[19,20],[20,20],[21,20],[19,21],[20,21],[21,21],[18,22],[17,23],[16,24]]},{"marker":[9,9],"cells":[[8,7],[9,7],[10,7],[7,8],[8,8],[9,8],[10,8],[11,8],[7,9],[8,9],[9,9],[10,9],[11,9],[7,10],[8,10],[9,10],[10,10],[11,10],[8,11],[9,11],[10,11]]},{"marker":[31,31],"cells":[[30,29],[31,29],[32,29],[29,30],[30,30],[31,30],[32,30],[33,30],[29,31],[30,31],[31,31],[32,31],[33,31],[29,32],[30,32],[31,32],[32,32],[33,32],[30,33],[31,33],[32,33]]}],"summary":"强烈的两极相位切换地图：双方主场是一望无际的平整沃野，而西北/东南两大中立矿区则是深藏关键格与远端晶核的复杂废墟。","features":["西南/东北主场象限近乎零障碍，前 100 回合可高速大面积铺地攒分，但主场内零关键图形，后期增长迅速见顶","西北/东南中立象限密布 190 格错综废墟断墙，深埋全图全部 75 格关键图形，逼迫由开阔扩张转入废墟巷战","两侧晶核点深嵌废墟腹地 [9,9] 与 [31,31]（跨距 44 步），配合 57 格突击引道考验由“农场运营”切至“废墟抢核”的节奏"],"intent":"前后期策略相位切换：检验算法能否先高效吃完主场平原，再果断切入复杂废墟迷阵争夺深藏关键矿点与远端晶核。","tags":["阔家密野","相位切换","废墟深核"],"stats":{"defects":190,"defectPct":11.3,"keys":75,"totalValue":1641,"calibPath":52,"boostCells":57,"boostPct":3.4,"markerDists":[26,28,28],"corePairDists":[22,22,44],"coreSpan":44,"nearestEq":26,"manhattan":52,"detour":0,"centerBlocked":false}},{"id":"F19","name":"针眼星云","en":"Pinhole Nebula","difficulty":4,"category":"泛化与综合压轴","style":"230 枚严格孤立 1×1 针眼星云场","spawnType":"远距对角","coreStyle":"星云偏斜宽翼阵","calib":[[7,33],[33,7]],"terrain":[".........................................","......................#..#...............",".............#.#.#..#..#..#...#..........","................#.#...#..................","..............#....#.#..#...#............","....#.....#..#.*..#.#.#..#...............","..............*#*........................","........*.#.#..*.#.......#...............",".....#.**#.#.#.....#......#..............","..#.....*.....#...#.#....................","..........#..#.....***..#................","..................#.#.#...#............#.","....#..#.#.#.*#......#.#...*.......#.....","........#...*#*..#.#......#**..#......#..","......*...#..*....#...#.#..*.#...........","..#..*#*.#.#.#.#.#..#....#....#.......#..","....#.*.#.........#..#.#..#.#..#..#.#....",".....#......#....#..#....#.#.#...........",".............#.#..#..#..#.......#.....#..",".......#..*#..#.#...*.#......#*#....#....","..#..#...*#*.#...#.***.#...#.*#*...#..#..","....#....#*#......#.*...#.#..#*..#.......","..#.....#.......#..#..#..#.#.............","...........#.#.#....#..#....#......#.....","....#.#..#..#.#..#.#..#.........#.*.#....","..#.......#....#....#..#.#.#.#.#.*#*..#..","...........#.*..#.#...#....*..#...*......","..#......#..**#......#.#..*#*...#........",".....#.......*...#.#......#*.#.#.#..#....",".#............#...#.#.#..................","................#..***.....#..#..........","....................#.#...#.....*.....#..","..............#......#.....#.#.#**.#.....","...............#.......#.*..#.#.*........","........................*#*..............","...............#..#.#.#..*.#..#.....#....","............#...#..#.#....#..............","..................#...#.#................","..........#...#..#..#..#.#.#.............","...............#..#......................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[19,18],[20,18],[18,19],[19,19],[20,19],[21,19],[18,20],[19,20],[20,20],[21,20],[22,20],[19,21],[20,21],[21,21],[22,21],[20,22],[21,22]]},{"marker":[9,11],"cells":[[8,9],[9,9],[10,9],[7,10],[8,10],[9,10],[11,10],[7,11],[8,11],[9,11],[10,11],[11,11],[8,12],[10,12],[9,13],[10,13]]},{"marker":[31,29],"cells":[[30,27],[31,27],[30,28],[32,28],[29,29],[30,29],[31,29],[32,29],[33,29],[29,30],[31,30],[32,30],[33,30],[30,31],[31,31],[32,31]]}],"summary":"全图零连片墙壁，全部 230 格缺陷均为严格孤立的 1×1 针眼暗点，三处晶核点呈宽距星云分布（20/20/40 步），专杀 2 步直冲惯性。","features":["230 枚严格互不相邻（四邻域无接触）的 1×1 孤立针眼缺陷构成非周期星云场，彻底消除大块遮挡却处处暗藏杀机","持超频晶核或在 49 格星云加速带内沿 40 步宽跨距长途穿行时，若未精确预判第 1 步落点极易一头撞毁于孤立针眼","59 格关键图形如星团般嵌于针眼间隙，穿针引线式的微操闭合与贴点闪避成为核心竞争力"],"intent":"微障碍精准规避与 2 步前瞻校验：专治粗粒度栅格抽象或忽略 2 步中间格碰撞检查的程序，验证细粒度局部搜索稳定性。","tags":["孤立针眼","无墙星云","双步避障"],"stats":{"defects":230,"defectPct":13.7,"keys":59,"totalValue":1569,"calibPath":52,"boostCells":49,"boostPct":2.9,"markerDists":[28,28,28],"corePairDists":[20,20,40],"coreSpan":40,"nearestEq":26,"manhattan":52,"detour":0,"centerBlocked":false}},{"id":"F20","name":"暗礁群岛","en":"Archipelago Crucible","difficulty":5,"category":"泛化与综合压轴","style":"七岛秘境 + 密集不规则暗礁终极试炼","spawnType":"远距对角","coreStyle":"外岛远翼宽距阵","calib":[[6,34],[34,6]],"terrain":[".........................................",".........................................",".........##...........##.###.............","...###....##....#......#....##...........","...#............###......##.#............","...#......................##.............",".........................................",".....................###.................",".........####.......#.*.#..##............","..#.....#.**.#.......***#...#............","..##....#****#......#.*.#................","...#....#****#.......###....#............","........#.**..............###......##....",".........####..............##.......##...",".........................#..........###..","...#.....................##..............","...##.....................#..............","..................##.##.......###....#...",".............##..#..*..#.....#.*.#...##..","........#.#...#..#.***.#.....#***#...##..",".......#.*.#..##.#*****#.##..#.*.#.......","..##...#***#.....#.***.#..#...#.#........","..##...#.*.#.....#..*..#..##.............","...#....###.......##.##..................","..............#.....................##...","..............##.....................#...","..###..........#.........................","...##.......##..............####.........","....##......###..............**.#........","............#....###.......#****#....#...","................#.*.#......#****#....##..","............#...#***.......#.**.#.....#..","............##..#.*.#.......####.........",".................###.....................",".........................................",".............##......................#...","............#.##......###............#...","...........##....#......#....##....###...",".............###.##...........##.........",".........................................","........................................."],"boost_zones":[{"marker":[20,20],"cells":[[15,14],[16,14],[17,14],[18,14],[19,14],[20,14],[15,15],[16,15],[17,15],[18,15],[19,15],[20,15],[20,16],[20,17],[20,18],[19,19],[20,19],[21,19],[19,20],[20,20],[21,20],[19,21],[20,21],[21,21],[20,22],[20,23],[20,24],[20,25],[21,25],[22,25],[23,25],[24,25],[25,25],[20,26],[21,26],[22,26],[23,26],[24,26],[25,26]]},{"marker":[7,7],"cells":[[7,6],[8,6],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],[12,7],[13,7],[14,7],[6,8],[7,8],[6,9],[7,9],[6,10],[7,10],[6,11],[7,11],[6,12],[7,12],[6,13],[7,13],[6,14],[7,14]]},{"marker":[33,33],"cells":[[33,26],[34,26],[33,27],[34,27],[33,28],[34,28],[33,29],[34,29],[33,30],[34,30],[33,31],[34,31],[33,32],[34,32],[26,33],[27,33],[28,33],[29,33],[30,33],[31,33],[32,33],[33,33],[34,33],[26,34],[27,34],[28,34],[29,34],[30,34],[31,34],[32,34],[33,34]]}],"summary":"以 F08 岛链为核心叠加密集不规则暗礁群的终极试炼：七座削角秘岛与错综礁道交织，路线规划与合围博弈拉至极致。","features":["七座削角秘岛藏有 57 格对称八角与菱形关键区，每岛仅留狭小登岛口，绕岛整吞与登岛偷分并存","全域空白海域密布 L 形、Z 形与阶梯状不规则暗礁，彻底消除无脑直线通道，大幅提升绕行与回程规划难度","中央 S 形洋流与西北/东南双宽削角环岛洋流串联三处晶核刷新点，在险峻礁道间创造高风险高收益的提速窗口"],"intent":"终极综合试炼：考验复杂不规则地形下的精准路径规划、多岛合围拓扑与海峡变速截杀。","tags":["群岛试炼","多岛暗礁","极限规划"],"stats":{"defects":218,"defectPct":13.0,"keys":57,"totalValue":1577,"calibPath":56,"boostCells":101,"boostPct":6.0,"markerDists":[28,28,28],"corePairDists":[26,26,52],"coreSpan":52,"nearestEq":28,"manhattan":56,"detour":0,"centerBlocked":false}}]</script>
+<script id="cats-data" type="application/json">[["开阔与资源经济","F01–F04 · 零障碍开阔、极度贫瘠、边疆倒置与中央单核经济博弈"],["近身高压对抗","F05–F06 · 14–20 步极近出生、早期贴身截断与 3×3 校准区免死博弈"],["高速机动控制","F07–F08 · 偶数网格双轨总线与 360° 外环磁悬浮高速带双步动力学"],["结构与手性拓扑","F09–F10 · 蜂巢多腔二次扩散校验与 90° 纯手性风车顺逆不对称"],["咽喉攻防陷阱","F11–F13 · 双门气闸、不可逆 1 格长隧道与沙漏中腰瓶颈死斗"],["迷宫极限寻路","F14–F15 · 68 步片上布线迷宫与 98 步超长折返蛇道实时图搜索"],["晶核专项调度","F16–F17 · 中心断层非对称 1∶2∶3 核距与 60 步极角三场预告调度"],["泛化与综合压轴","F18–F20 · 双极相位切换、230 枚孤立针眼与七岛暗礁终极压轴"]]</script>
+<script>
+(function () {
+  'use strict';
+  const MAPS = JSON.parse(document.getElementById('maps-data').textContent);
+  const CATS = JSON.parse(document.getElementById('cats-data').textContent);
+  const N = 41, C = 40;
+
+  // Theme tokens helper (mirrors 门户网站.html)
+  const root = document.documentElement;
+  let tokCache = null;
+  function tok(name) {
+    if (!tokCache) tokCache = {};
+    if (!(name in tokCache)) tokCache[name] = getComputedStyle(root).getPropertyValue('--' + name).trim() || '#888';
+    return tokCache[name];
+  }
+  function mix(hex, a, bg) {
+    function parse(h) {
+      h = h.replace('#', '');
+      if (h.length === 3) h = h.replace(/./g, '$&$&');
+      const n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    const c = parse(hex), b = parse(bg);
+    return 'rgb(' + c.map((v, i) => Math.round(v * a + b[i] * (1 - a))).join(',') + ')';
+  }
+
+  // Client-side BFS for interactive inspector overlays
+  const bfsCache = new Map();
+  function getBFS(map) {
+    if (bfsCache.has(map.id)) return bfsCache.get(map.id);
+    function run(src) {
+      const dist = new Int16Array(N * N).fill(-1);
+      const q = new Int16Array(N * N);
+      let head = 0, tail = 0;
+      const sIdx = src[1] * N + src[0];
+      dist[sIdx] = 0;
+      q[tail++] = sIdx;
+      while (head < tail) {
+        const cur = q[head++];
+        const x = cur % N, y = (cur - x) / N, nd = dist[cur] + 1;
+        if (x + 1 < N) { const ni = cur + 1; if (dist[ni] === -1 && map.terrain[y][x + 1] !== '#') { dist[ni] = nd; q[tail++] = ni; } }
+        if (x - 1 >= 0) { const ni = cur - 1; if (dist[ni] === -1 && map.terrain[y][x - 1] !== '#') { dist[ni] = nd; q[tail++] = ni; } }
+        if (y + 1 < N) { const ni = cur + N; if (dist[ni] === -1 && map.terrain[y + 1][x] !== '#') { dist[ni] = nd; q[tail++] = ni; } }
+        if (y - 1 >= 0) { const ni = cur - N; if (dist[ni] === -1 && map.terrain[y - 1][x] !== '#') { dist[ni] = nd; q[tail++] = ni; } }
+      }
+      return dist;
+    }
+    const d0 = run(map.calib[0]), d1 = run(map.calib[1]);
+    let maxD = 1;
+    for (let i = 0; i < N * N; i++) if (d0[i] > maxD) maxD = d0[i];
+    const res = { d0, d1, maxD };
+    bfsCache.set(map.id, res);
+    return res;
+  }
+
+  // Board canvas renderer (exact Swiss-pixel aesthetic from 门户网站.html + Core A/B/C markers & optional overlays)
+  function drawMapCanvas(cv, map, opts) {
+    opts = opts || {};
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = opts.size || cv.getBoundingClientRect().width || 240;
+    const pad = opts.axes ? Math.round(18 * dpr) : 0;
+    const px = Math.round(cssW * dpr);
+    if (cv.width !== px || cv.height !== px) { cv.width = px; cv.height = px; }
+    const ctx = cv.getContext('2d');
+    const W = px - pad * 2;
+    const cs = W / N;
+    const ox = pad, oy = pad;
+
+    const surf = tok('surface'), cellCol = tok('cell'), defCol = tok('defect');
+    const keyCol = tok('key'), boostCol = tok('boost'), accentCol = tok('accent');
+    const t0 = tok('t0'), t1 = tok('t1'), ink = tok('ink'), orderCol = tok('order');
+    const boostTint = mix(boostCol, 0.16, cellCol);
+    const t0Fill = mix(t0, 0.25, surf), t1Fill = mix(t1, 0.25, surf);
+    const gap = Math.max(0.5, cs * 0.08);
+
+    ctx.fillStyle = surf;
+    ctx.fillRect(0, 0, px, px);
+
+    const boostMap = new Int8Array(N * N).fill(-1);
+    map.boost_zones.forEach((z, zi) => {
+      z.cells.forEach(([x, y]) => { boostMap[y * N + x] = zi; });
+    });
+
+    const layer = opts.layer || 'standard';
+    const bfsData = (layer === 'bfs' || layer === 'equidistant') ? getBFS(map) : null;
+
+    // Draw cells
+    for (let y = 0; y < N; y++) {
+      const row = map.terrain[y];
+      for (let x = 0; x < N; x++) {
+        const ch = row[x];
+        const k = y * N + x;
+        const cx = ox + x * cs + gap / 2;
+        const cy = oy + y * cs + gap / 2;
+        const s = cs - gap;
+
+        if (ch === '#') {
+          ctx.fillStyle = defCol;
+          ctx.fillRect(cx, cy, s, s);
+          continue;
+        }
+
+        let fill = boostMap[k] >= 0 ? boostTint : cellCol;
+        if (layer === 'bfs' && bfsData && bfsData.d0[k] >= 0) {
+          const ratio = bfsData.d0[k] / bfsData.maxD;
+          fill = ratio < 0.5
+            ? mix(t0, 0.65 * (1 - ratio * 2) + 0.08, surf)
+            : mix(t1, 0.65 * ((ratio - 0.5) * 2) + 0.08, surf);
+        } else if (layer === 'equidistant' && bfsData && bfsData.d0[k] === bfsData.d1[k]) {
+          const near = bfsData.d0[k] <= map.stats.nearestEq + 2;
+          fill = near ? mix(orderCol, 0.55, surf) : mix(orderCol, 0.22, surf);
+        }
+
+        ctx.fillStyle = fill;
+        ctx.fillRect(cx, cy, s, s);
+
+        if (boostMap[k] >= 0) {
+          ctx.strokeStyle = boostCol;
+          ctx.lineWidth = Math.max(0.8, cs * 0.13);
+          const bi = cs * 0.12;
+          ctx.strokeRect(cx + bi, cy + bi, Math.max(1, s - bi * 2), Math.max(1, s - bi * 2));
+        }
+
+        if (ch === '*') {
+          ctx.fillStyle = keyCol;
+          const m = s * 0.22;
+          ctx.fillRect(cx + m, cy + m, Math.max(1.5, s - 2 * m), Math.max(1.5, s - 2 * m));
+        }
+      }
+    }
+
+    // Calibration 3x3 zones
+    map.calib.forEach((c, seat) => {
+      const col = seat === 0 ? t0 : t1;
+      const fx = ox + (c[0] - 1) * cs, fy = oy + (c[1] - 1) * cs;
+      ctx.fillStyle = seat === 0 ? t0Fill : t1Fill;
+      ctx.fillRect(fx, fy, 3 * cs, 3 * cs);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.4, cs * 0.16);
+      ctx.strokeRect(fx + 0.7, fy + 0.7, 3 * cs - 1.4, 3 * cs - 1.4);
+      // Spawn center beam block
+      const ins = cs * 0.14;
+      ctx.fillStyle = col;
+      ctx.fillRect(ox + c[0] * cs + ins, oy + c[1] * cs + ins, cs - 2 * ins, cs - 2 * ins);
+    });
+
+    // Guard overlay: 9x9 spawn protection + 180° center crosshair
+    if (layer === 'guard') {
+      map.calib.forEach((c, seat) => {
+        const col = seat === 0 ? t0 : t1;
+        const x0 = Math.max(0, c[0] - 4), y0 = Math.max(0, c[1] - 4);
+        const x1 = Math.min(N - 1, c[0] + 4), y1 = Math.min(N - 1, c[1] + 4);
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.setLineDash([4 * dpr, 3 * dpr]);
+        ctx.lineWidth = Math.max(1.5, 1.5 * dpr);
+        ctx.strokeRect(ox + x0 * cs, oy + y0 * cs, (x1 - x0 + 1) * cs, (y1 - y0 + 1) * cs);
+        ctx.restore();
+      });
+      ctx.save();
+      ctx.strokeStyle = accentCol;
+      ctx.lineWidth = Math.max(1.2, 1.2 * dpr);
+      ctx.setLineDash([5 * dpr, 4 * dpr]);
+      const mid = ox + 20.5 * cs;
+      ctx.beginPath();
+      ctx.moveTo(ox, mid); ctx.lineTo(ox + W, mid);
+      ctx.moveTo(mid, oy); ctx.lineTo(mid, oy + W);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Core spawn markers A / B / C
+    const labels = ['A', 'B', 'C'];
+    map.boost_zones.forEach((z, zi) => {
+      const [mx, my] = z.marker;
+      const cx = ox + (mx + 0.5) * cs, cy = oy + (my + 0.5) * cs;
+      const r = Math.max(cs * 0.56, opts.mini ? 2.8 * dpr : 4.2 * dpr);
+      ctx.save();
+      ctx.fillStyle = accentCol;
+      ctx.strokeStyle = '#15171a';
+      ctx.lineWidth = Math.max(1, cs * 0.1);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.lineTo(cx + r, cy);
+      ctx.lineTo(cx, cy + r);
+      ctx.lineTo(cx - r, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      if (!opts.mini && cs >= 7) {
+        ctx.fillStyle = '#15171a';
+        ctx.font = `700 ${Math.max(8, Math.round(cs * 0.65))}px ${tok('mono')}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labels[zi], cx, cy + 0.5);
+      }
+      ctx.restore();
+    });
+
+    // Hover highlight in inspector
+    if (opts.hover) {
+      const [hx, hy] = opts.hover;
+      const rx = C - hx, ry = C - hy;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = Math.max(2, 2 * dpr);
+      ctx.strokeRect(ox + hx * cs, oy + hy * cs, cs, cs);
+      ctx.strokeStyle = accentCol;
+      ctx.lineWidth = Math.max(1.5, 1.5 * dpr);
+      ctx.strokeRect(ox + rx * cs, oy + ry * cs, cs, cs);
+    }
+
+    // Coordinate axes ticks in inspector
+    if (opts.axes) {
+      ctx.fillStyle = tok('muted');
+      ctx.font = `600 ${Math.round(9.5 * dpr)}px ${tok('mono')}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 40; i += 5) {
+        const pos = ox + (i + 0.5) * cs;
+        ctx.fillText(String(i), pos, pad * 0.52);
+        ctx.fillText(String(i), pad * 0.5, pos);
+      }
+    }
+  }
+
+  // ---------- 1. Hero Mosaic & KPI Stats ----------
+  const mosaicIds = ['F01', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17'];
+  const mosaicEl = document.getElementById('hero-mosaic');
+  const mosaicCanvases = [];
+  mosaicIds.forEach(id => {
+    const m = MAPS.find(x => x.id === id);
+    if (!m) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mosaic-tile';
+    btn.title = `${m.id} ${m.name} — 点击放大分析`;
+    const cv = document.createElement('canvas');
+    const cap = document.createElement('span');
+    cap.innerHTML = `<strong>${m.id}</strong><em>${m.name}</em>`;
+    btn.appendChild(cv);
+    btn.appendChild(cap);
+    btn.addEventListener('click', () => openInspector(m.id));
+    mosaicEl.appendChild(btn);
+    mosaicCanvases.push({ cv, map: m });
+  });
+
+  const kpiEl = document.getElementById('kpi-stats');
+  const minDef = Math.min(...MAPS.map(m => m.stats.defectPct));
+  const maxDef = Math.max(...MAPS.map(m => m.stats.defectPct));
+  const minKey = Math.min(...MAPS.map(m => m.stats.keys));
+  const maxKey = Math.max(...MAPS.map(m => m.stats.keys));
+  const minBoost = Math.min(...MAPS.map(m => m.stats.boostCells));
+  const maxBoost = Math.max(...MAPS.map(m => m.stats.boostCells));
+  const minSpan = Math.min(...MAPS.map(m => m.stats.coreSpan));
+  const maxSpan = Math.max(...MAPS.map(m => m.stats.coreSpan));
+  const minPath = Math.min(...MAPS.map(m => m.stats.calibPath));
+  const maxPath = Math.max(...MAPS.map(m => m.stats.calibPath));
+  [
+    ['20 张', '决赛全量比赛图库（F01–F20 · 八大场景）'],
+    [`${minSpan} – ${maxSpan} 步`, '三晶核最大跨距（差异化 6 类空间布局）'],
+    [`${minDef}% – ${maxDef}%`, `缺陷跨度（关键格 ${minKey}–${maxKey} · 加速 ${minBoost}–${maxBoost}）`],
+    [`${minPath} – ${maxPath} 步`, '双方出生最短路程（含 98 步超长蛇道）']
+  ].forEach(([val, desc]) => {
+    const d = document.createElement('div');
+    d.innerHTML = `<b>${val}</b><span>${desc}</span>`;
+    kpiEl.appendChild(d);
+  });
+
+  // ---------- 2. Category Coverage Grid & Filter State ----------
+  const state = { cat: 'all', diff: 'all', sort: 'id', q: '' };
+  const catGrid = document.getElementById('cat-grid');
+  const catChips = document.getElementById('cat-chips');
+
+  function renderCategoryUI() {
+    catGrid.innerHTML = '';
+    CATS.forEach(([cat, desc]) => {
+      const members = MAPS.filter(m => m.category === cat);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-card' + (state.cat === cat ? ' active' : '');
+      btn.innerHTML = `
+        <div class="top-row"><b>${cat}</b><span class="cnt">${members.length} 张地图</span></div>
+        <p>${desc}</p>
+        <div class="ids">${members.map(m => `<em>${m.id} ${m.name}</em>`).join('')}</div>
+      `;
+      btn.addEventListener('click', () => {
+        state.cat = state.cat === cat ? 'all' : cat;
+        syncFilters();
+        document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+      });
+      catGrid.appendChild(btn);
+    });
+
+    catChips.innerHTML = '';
+    const allChip = document.createElement('button');
+    allChip.type = 'button';
+    allChip.className = 'chip';
+    allChip.textContent = `全部维度 (${MAPS.length})`;
+    allChip.setAttribute('aria-pressed', String(state.cat === 'all'));
+    allChip.addEventListener('click', () => { state.cat = 'all'; syncFilters(); });
+    catChips.appendChild(allChip);
+
+    CATS.forEach(([cat]) => {
+      const cnt = MAPS.filter(m => m.category === cat).length;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = `${cat} (${cnt})`;
+      b.setAttribute('aria-pressed', String(state.cat === cat));
+      b.addEventListener('click', () => {
+        state.cat = state.cat === cat ? 'all' : cat;
+        syncFilters();
+      });
+      catChips.appendChild(b);
+    });
+  }
+
+  // ---------- 3. Scatter Plot (Defects% vs Keys, radius=Boosts) ----------
+  const scatterCv = document.getElementById('scatter');
+  let scatterPts = [];
+  function drawScatter(hoverId) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = scatterCv.getBoundingClientRect();
+    const cssW = rect.width || 900, cssH = 240;
+    scatterCv.width = Math.round(cssW * dpr);
+    scatterCv.height = Math.round(cssH * dpr);
+    const ctx = scatterCv.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const padL = 48, padR = 24, padT = 18, padB = 34;
+    const plotW = cssW - padL - padR, plotH = cssH - padT - padB;
+    const maxX = 28, maxY = 155;
+
+    ctx.fillStyle = tok('surface');
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Grid lines
+    ctx.strokeStyle = tok('line');
+    ctx.lineWidth = 1;
+    ctx.font = `500 11px ${tok('mono')}`;
+    ctx.fillStyle = tok('muted');
+    for (let x = 0; x <= 25; x += 5) {
+      const px = padL + (x / maxX) * plotW;
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(x + '%', px, padT + plotH + 16);
+    }
+    for (let y = 0; y <= 150; y += 30) {
+      const py = padT + plotH - (y / maxY) * plotH;
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(String(y), padL - 8, py + 4);
+    }
+    // Axes border
+    ctx.strokeStyle = tok('ink');
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    scatterPts = [];
+    MAPS.forEach(m => {
+      const px = padL + (m.stats.defectPct / maxX) * plotW;
+      const py = padT + plotH - (m.stats.keys / maxY) * plotH;
+      const r = Math.max(5.5, Math.min(18, 4 + Math.sqrt(m.stats.boostCells) * 0.8));
+      scatterPts.push({ m, px, py, r });
+      const isHov = m.id === hoverId;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, isHov ? r + 2.5 : r, 0, Math.PI * 2);
+      ctx.fillStyle = mix(tok('accent'), isHov ? 0.95 : 0.72, tok('surface'));
+      ctx.fill();
+      ctx.strokeStyle = tok('ink');
+      ctx.lineWidth = isHov ? 2.2 : 1.1;
+      ctx.stroke();
+      ctx.restore();
+    });
+    // Smart non-overlapping label placement
+    const placedLabels = [];
+    ctx.save();
+    ctx.font = `700 10px ${tok('mono')}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    scatterPts.forEach(({ m, px, py, r }) => {
+      const cands = [
+        [px, py - r - 7],
+        [px, py + r + 8],
+        [px + r + 14, py],
+        [px - r - 14, py],
+        [px + r + 12, py - r - 5],
+        [px - r - 12, py + r + 6],
+      ];
+      let chosen = cands[0];
+      for (const [lx, ly] of cands) {
+        if (lx < padL + 12 || lx > padL + plotW - 12 || ly < padT + 7 || ly > padT + plotH - 7) continue;
+        const clash = placedLabels.some(([ox, oy]) => Math.abs(ox - lx) < 23 && Math.abs(oy - ly) < 11);
+        if (!clash) { chosen = [lx, ly]; break; }
+      }
+      placedLabels.push(chosen);
+      ctx.fillStyle = tok('ink');
+      ctx.fillText(m.id, chosen[0], chosen[1]);
+    });
+    ctx.restore();
+  }
+
+  scatterCv.addEventListener('mousemove', e => {
+    const rect = scatterCv.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    let best = null, bestD = 999;
+    scatterPts.forEach(p => {
+      const d = Math.hypot(p.px - mx, p.py - my);
+      if (d <= p.r + 8 && d < bestD) { best = p; bestD = d; }
+    });
+    const tip = document.getElementById('scatter-tip');
+    if (best) {
+      const m = best.m;
+      tip.textContent = `${m.id} ${m.name} (${m.category}) · 缺陷 ${m.stats.defectPct}% · 关键格 ${m.stats.keys} · 加速格 ${m.stats.boostCells} · 出生距 ${m.stats.calibPath} 步`;
+      drawScatter(m.id);
+    } else {
+      tip.textContent = '悬停数据点查看地图指标，点击打开交互检视';
+      drawScatter(null);
+    }
+  });
+  scatterCv.addEventListener('click', e => {
+    const rect = scatterCv.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    let best = null, bestD = 999;
+    scatterPts.forEach(p => {
+      const d = Math.hypot(p.px - mx, p.py - my);
+      if (d <= p.r + 8 && d < bestD) { best = p; bestD = d; }
+    });
+    if (best) openInspector(best.m.id);
+  });
+
+  // ---------- 4. Gallery Cards ----------
+  const gridEl = document.getElementById('map-grid');
+  let cardCanvases = [];
+
+  function diffBars(d) {
+    let html = '<span class="lv" title="难度 ' + d + ' / 5">';
+    for (let i = 1; i <= 5; i++) {
+      html += `<i class="${i <= d ? ('on' + (d === 5 && i === 5 ? ' hi' : '')) : ''}"></i>`;
+    }
+    return html + '</span>';
+  }
+
+  function filteredMaps() {
+    const q = state.q.trim().toLowerCase();
+    let list = MAPS.filter(m => {
+      if (state.cat !== 'all' && m.category !== state.cat) return false;
+      if (state.diff !== 'all' && String(m.difficulty) !== state.diff) return false;
+      if (q) {
+        const hay = [m.id, m.name, m.en, m.category, m.style, m.coreStyle, m.summary, m.intent, ...m.tags, ...m.features].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    const sorters = {
+      'id': (a, b) => a.id.localeCompare(b.id),
+      'core-desc': (a, b) => b.stats.coreSpan - a.stats.coreSpan || a.id.localeCompare(b.id),
+      'diff-desc': (a, b) => b.difficulty - a.difficulty || a.id.localeCompare(b.id),
+      'defects-desc': (a, b) => b.stats.defects - a.stats.defects,
+      'keys-desc': (a, b) => b.stats.keys - a.stats.keys,
+      'boost-desc': (a, b) => b.stats.boostCells - a.stats.boostCells,
+      'path-asc': (a, b) => a.stats.calibPath - b.stats.calibPath,
+      'detour-desc': (a, b) => b.stats.detour - a.stats.detour || b.stats.calibPath - a.stats.calibPath,
+    };
+    return list.sort(sorters[state.sort] || sorters.id);
+  }
+
+  function renderGallery() {
+    const list = filteredMaps();
+    document.getElementById('filter-count').textContent = `显示 ${list.length} / ${MAPS.length} 张`;
+    gridEl.innerHTML = '';
+    cardCanvases = [];
+    if (!list.length) {
+      gridEl.innerHTML = '<div class="empty-state">没有匹配的地图，请放宽筛选条件或清空关键词。</div>';
+      return;
+    }
+    list.forEach(m => {
+      const card = document.createElement('article');
+      card.className = 'map-card';
+      card.id = 'map-' + m.id;
+      const detourTxt = m.stats.detour > 0 ? ` (+${m.stats.detour})` : '';
+      const centerTag = m.stats.centerBlocked ? ' · 中心封锁' : '';
+      card.innerHTML = `
+        <div class="mc-head">
+          <span class="mc-id">${m.id}</span>
+          <div class="mc-title">
+            <h3>${m.name}</h3>
+            <span class="en">${m.en}</span>
+          </div>
+          <div class="mc-head-right">
+            <span class="pill cat">${m.category}</span>
+            ${diffBars(m.difficulty)}
+          </div>
+        </div>
+        <div class="mc-body">
+          <div class="mc-visual">
+            <div class="mc-canvas-wrap" data-open="${m.id}" title="点击打开交互分析器">
+              <canvas></canvas>
+              <span class="zoom-hint">放大分析 ↗</span>
+            </div>
+            <div class="mc-tags">
+              ${m.tags.map(t => `<span>#${t}</span>`).join('')}
+            </div>
+          </div>
+          <div class="mc-info">
+            <div class="mc-style-line">
+              <span>风格：<b>${m.style}</b></span>
+              <span>三核布局：<b>${m.coreStyle}</b> (${m.stats.corePairDists.join('/')}步)${centerTag}</span>
+            </div>
+            <p class="mc-summary">${m.summary}</p>
+            <ul class="mc-features">
+              ${m.features.map(f => `<li>${f}</li>`).join('')}
+            </ul>
+            <div class="mc-intent">
+              <strong>主要考察点</strong>
+              ${m.intent}
+            </div>
+          </div>
+        </div>
+        <div class="mc-foot">
+          <div class="mc-stat"><span>缺陷格</span><b>${m.stats.defects} (${m.stats.defectPct}%)</b></div>
+          <div class="mc-stat"><span>关键格</span><b>${m.stats.keys}</b></div>
+          <div class="mc-stat"><span>加速格</span><b>${m.stats.boostCells}</b></div>
+          <div class="mc-stat" title="双方出生点 BFS 最短路程（括号为超曼哈顿绕行步数）"><span>出生距(步)</span><b>${m.stats.calibPath}${detourTxt}</b></div>
+          <div class="mc-stat" title="三处晶核点间两两 BFS 步距 AB/AC/BC"><span>核距 AB/AC/BC</span><b>${m.stats.corePairDists.join('/')}</b></div>
+          <div class="mc-foot-act">
+            <button class="btn sm" type="button" data-open="${m.id}">检视 →</button>
+          </div>
+        </div>
+      `;
+      gridEl.appendChild(card);
+      const cv = card.querySelector('canvas');
+      cardCanvases.push({ cv, map: m });
+      card.querySelectorAll('[data-open]').forEach(el => {
+        el.addEventListener('click', () => openInspector(m.id));
+      });
+    });
+    requestAnimationFrame(() => {
+      cardCanvases.forEach(({ cv, map }) => drawMapCanvas(cv, map, { size: 224 }));
+    });
+  }
+
+  // ---------- 5. Comparison Matrix Table ----------
+  const matrixBody = document.getElementById('matrix-body');
+  function renderMatrix() {
+    matrixBody.innerHTML = '';
+    MAPS.forEach(m => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong class="mono">${m.id}</strong> <b>${m.name}</b><span class="sub">${m.en}</span></td>
+        <td><span class="pill cat">${m.category}</span><span class="sub">${m.spawnType}</span></td>
+        <td>${diffBars(m.difficulty)}</td>
+        <td class="mono">[${m.calib[0].join(',')}] ↔ [${m.calib[1].join(',')}]<span class="sub">最短 ${m.stats.calibPath} 步${m.stats.detour > 0 ? ' (绕行+' + m.stats.detour + ')' : ''}</span></td>
+        <td class="num">${m.stats.defects}<span class="sub">${m.stats.defectPct}%</span></td>
+        <td class="num">${m.stats.keys}<span class="sub">${m.stats.keys * 3} 分</span></td>
+        <td class="num">${m.stats.boostCells}<span class="sub">${m.stats.boostPct}%</span></td>
+        <td class="mono"><b>${m.stats.corePairDists.join(' / ')}</b><span class="sub">${m.coreStyle}</span></td>
+        <td class="mono">${m.stats.markerDists.join(' / ')}<span class="sub">基准 dmin=${m.stats.nearestEq}</span></td>
+        <td class="intent-col">${m.intent}</td>
+      `;
+      tr.addEventListener('click', () => openInspector(m.id));
+      matrixBody.appendChild(tr);
+    });
+  }
+
+  // ---------- 6. Interactive Inspector Modal ----------
+  const modal = document.getElementById('inspector-modal');
+  const modalCv = document.getElementById('modal-cv');
+  const probeBar = document.getElementById('probe-bar');
+  let curMapIdx = 0;
+  let curLayer = 'standard';
+  let curHover = null;
+
+  function openInspector(mapId) {
+    const idx = MAPS.findIndex(m => m.id === mapId);
+    if (idx < 0) return;
+    curMapIdx = idx;
+    curHover = null;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderModal();
+  }
+  function closeInspector() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function renderModal() {
+    const m = MAPS[curMapIdx];
+    document.getElementById('modal-id').textContent = m.id;
+    document.getElementById('modal-title').textContent = m.name;
+    document.getElementById('modal-en').textContent = m.en;
+    document.getElementById('modal-cat').textContent = m.category;
+
+    document.getElementById('modal-checks').innerHTML = [
+      '180° 旋转对称 ✓',
+      '全图连通 ✓',
+      '9×9 出生保护区 ✓',
+      '三点等距 ≤ dmin+2 ✓',
+      '加速并集对称 ✓',
+      m.stats.centerBlocked ? '中心 (20,20) 障碍封锁' : '中心可通行'
+    ].map(t => `<span class="pill ok">${t}</span>`).join('');
+
+    document.getElementById('modal-kv').innerHTML = `
+      <div><span>场景维度 / 出生构型</span><b>${m.category} · ${m.spawnType}</b></div>
+      <div><span>缺陷格 / 占比</span><b>${m.stats.defects} 格 (${m.stats.defectPct}%)</b></div>
+      <div><span>关键图形区 / 加速区</span><b>${m.stats.keys} 格 / ${m.stats.boostCells} 格</b></div>
+      <div><span>三核间距 (AB/AC/BC)</span><b>${m.stats.corePairDists.join(' / ')} 步 · ${m.coreStyle}</b></div>
+      <div><span>双方出生最短路程</span><b>${m.stats.calibPath} 步 (曼哈顿 ${m.stats.manhattan})</b></div>
+      <div><span>晶核 A/B/C 等距步数</span><b>${m.stats.markerDists.join(' / ')} 步 (dmin=${m.stats.nearestEq})</b></div>
+    `;
+    document.getElementById('modal-summary').textContent = m.summary;
+    document.getElementById('modal-features').innerHTML = m.features.map(f => `<li>${f}</li>`).join('');
+    document.getElementById('modal-intent').textContent = m.intent;
+    document.getElementById('modal-tags').innerHTML = m.tags.map(t => `<span>#${t}</span>`).join('');
+
+    requestAnimationFrame(() => {
+      drawMapCanvas(modalCv, m, { axes: true, layer: curLayer, hover: curHover, size: modalCv.getBoundingClientRect().width || 520 });
+    });
+    updateProbe(null);
+  }
+
+  function updateProbe(cell) {
+    const m = MAPS[curMapIdx];
+    if (!cell) {
+      probeBar.innerHTML = '<span>悬停基板格子：查看坐标、地形、面值、加速区归属、双方 BFS 步距与 180° 对称点。</span>';
+      return;
+    }
+    const [x, y] = cell;
+    const ch = m.terrain[y][x];
+    const tName = ch === '#' ? '基板缺陷 (不可进入)' : ch === '*' ? '关键图形区 (3分)' : '空白格 (1分)';
+    const bfsData = getBFS(m);
+    const k = y * N + x;
+    const d0 = bfsData.d0[k], d1 = bfsData.d1[k];
+    const zIdx = m.boost_zones.findIndex(z => z.cells.some(c => c[0] === x && c[1] === y));
+    const mIdx = m.boost_zones.findIndex(z => z.marker[0] === x && z.marker[1] === y);
+    const boostStr = mIdx >= 0 ? `晶核标记点 ${'ABC'[mIdx]} (区${mIdx})` : (zIdx >= 0 ? `加速区 ${'ABC'[zIdx]}` : '普通区 (1步)');
+    const eqTag = d0 >= 0 && d0 === d1 ? ' · <b style="color:var(--order)">等距格</b>' : '';
+    probeBar.innerHTML = `
+      <b>(${x}, ${y})</b>
+      <span>${tName}</span>
+      <span>${boostStr}</span>
+      <span>d₀=${d0 >= 0 ? d0 : '∞'} / d₁=${d1 >= 0 ? d1 : '∞'}${eqTag}</span>
+      <span>对称点 (${C - x}, ${C - y})</span>
+    `;
+  }
+
+  modalCv.addEventListener('mousemove', e => {
+    const rect = modalCv.getBoundingClientRect();
+    const pad = 18;
+    const gx = Math.floor((e.clientX - rect.left - pad) / ((rect.width - pad * 2) / N));
+    const gy = Math.floor((e.clientY - rect.top - pad) / ((rect.height - pad * 2) / N));
+    if (gx >= 0 && gx < N && gy >= 0 && gy < N) {
+      if (!curHover || curHover[0] !== gx || curHover[1] !== gy) {
+        curHover = [gx, gy];
+        drawMapCanvas(modalCv, MAPS[curMapIdx], { axes: true, layer: curLayer, hover: curHover, size: rect.width });
+        updateProbe(curHover);
+      }
+    } else if (curHover) {
+      curHover = null;
+      drawMapCanvas(modalCv, MAPS[curMapIdx], { axes: true, layer: curLayer, size: rect.width });
+      updateProbe(null);
+    }
+  });
+  modalCv.addEventListener('mouseleave', () => {
+    curHover = null;
+    drawMapCanvas(modalCv, MAPS[curMapIdx], { axes: true, layer: curLayer, size: modalCv.getBoundingClientRect().width });
+    updateProbe(null);
+  });
+
+  document.querySelectorAll('#layer-bar button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      curLayer = btn.dataset.layer;
+      document.querySelectorAll('#layer-bar button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      drawMapCanvas(modalCv, MAPS[curMapIdx], { axes: true, layer: curLayer, hover: curHover, size: modalCv.getBoundingClientRect().width });
+    });
+  });
+
+  document.getElementById('modal-prev').addEventListener('click', () => { curMapIdx = (curMapIdx - 1 + MAPS.length) % MAPS.length; curHover = null; renderModal(); });
+  document.getElementById('modal-next').addEventListener('click', () => { curMapIdx = (curMapIdx + 1) % MAPS.length; curHover = null; renderModal(); });
+  document.getElementById('modal-close').addEventListener('click', closeInspector);
+  modal.addEventListener('click', e => { if (e.target === modal) closeInspector(); });
+  window.addEventListener('keydown', e => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') closeInspector();
+    if (e.key === 'ArrowLeft') { curMapIdx = (curMapIdx - 1 + MAPS.length) % MAPS.length; curHover = null; renderModal(); }
+    if (e.key === 'ArrowRight') { curMapIdx = (curMapIdx + 1) % MAPS.length; curHover = null; renderModal(); }
+  });
+
+  // ---------- 7. Filter Controls & Theme Toggle ----------
+  function syncFilters() {
+    renderCategoryUI();
+    renderGallery();
+  }
+  document.getElementById('search-input').addEventListener('input', e => { state.q = e.target.value; renderGallery(); });
+  document.getElementById('diff-select').addEventListener('change', e => { state.diff = e.target.value; renderGallery(); });
+  document.getElementById('sort-select').addEventListener('change', e => { state.sort = e.target.value; renderGallery(); });
+
+  function redrawAll() {
+    tokCache = null;
+    mosaicCanvases.forEach(({ cv, map }) => drawMapCanvas(cv, map, { mini: true, size: cv.getBoundingClientRect().width || 96 }));
+    cardCanvases.forEach(({ cv, map }) => drawMapCanvas(cv, map, { size: cv.getBoundingClientRect().width || 224 }));
+    drawScatter(null);
+    if (!modal.hidden) drawMapCanvas(modalCv, MAPS[curMapIdx], { axes: true, layer: curLayer, hover: curHover, size: modalCv.getBoundingClientRect().width });
+  }
+
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const isDark = root.getAttribute('data-theme') === 'dark' ||
+      (!root.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    redrawAll();
+  });
+
+  // Active nav highlighting on scroll
+  const navLinks = Array.from(document.querySelectorAll('.tabs a'));
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY + 120;
+    let activeHref = '#overview';
+    ['#overview', '#gallery', '#matrix', '#rules'].forEach(id => {
+      const el = document.querySelector(id);
+      if (el && el.offsetTop <= y) activeHref = id;
+    });
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === activeHref));
+  }, { passive: true });
+
+  window.addEventListener('resize', redrawAll);
+
+  // Initial render
+  renderCategoryUI();
+  renderGallery();
+  renderMatrix();
+  requestAnimationFrame(redrawAll);
+})();
+</script>
+</body>
+</html>

@@ -503,7 +503,7 @@ class PrelimAdminTests(PrelimFixture):
         created = self.manager.json(path, {'teams': teams16, 'rules': 'finals', 'mode': 'finals'}, method='POST')
         self.assertEqual((created['mode'], created['state'], created['rules']), ('finals', 'running', 'finals'))
         self.assertEqual((created['duels']['total'], created['duels']['settled']), (34, 0))
-        self.assertEqual((created['games']['total'], created['games']['expected_total']), (24 * 6, 34 * 6))
+        self.assertEqual((created['games']['total'], created['games']['expected_total']), (24 * 40, 34 * 40))
         self.assertEqual([t['team_id'] for t in created['bracket']['groups']['A']['standings']],
                          ['team001', 'team008', 'team009', 'team016'])
         self.assertEqual([t['team_id'] for t in created['bracket']['groups']['D']['standings']],
